@@ -10,6 +10,7 @@
  const act=(k,t,dark=false)=>btn(k,t,"act"+(dark?" primary":""));
  const apps={Maps:["Pin","#4bd2bd","#2668dd"],Mail:["Mail","#41c7fb","#135fef"],WeChat:["WeChat","#63e95a","#02b544"],QQ:["QQ","#4ed5ff","#1e84ff"],Calendar:["Calendar","white","white"],Notes:["Book","#ffce41","#f08917"],Peak:["Pin","#507762","#123e39"],Ivy:["leaf","#43444c","#090911"]};
  const menuList=Object.keys(apps),windows=new Map(),drafts={};
+ let stopAdapter=null;
  let top=12,current="",tid=0,mid=0,menu="",drag=null;
  const badge=k=>{
    const [im,a,b]=apps[k];
@@ -55,11 +56,11 @@
  }
  landscape();
  function menuBar(){
-   $("#bar").innerHTML=btn("menu:Apps",icon("leaf",20),"","Applications")+btn("menu:Apps","<b>"+(current||"Desktop")+"</b>")+btn("menu:Window","Window","wide")+btn("menu:Demo","Demo","narrow")+'<div class="spacer"></div>'+btn("film",icon("Play",14)+"Watch 85s","watch")+btn("menu:Ivy",icon("leaf",19)+"Ivy","","Ivy menu")+btn("view:Sources",icon("Settings",17),"wide","Sources")+btn("app:Calendar","Fri May 14　4:05 PM","narrow");
+   $("#bar").innerHTML=btn("menu:Apps",icon("leaf",20),"","Applications")+btn("menu:Apps","<b>"+(current||"Desktop")+"</b>")+btn("menu:Window","Window","wide")+btn("menu:Demo","Demo","narrow")+btn("app:Adapt",icon("Add",15)+"新应用","newApp","适配新应用")+'<div class="spacer"></div>'+btn("film",icon("Play",14)+"Watch 85s","watch")+btn("menu:Ivy",icon("leaf",19)+"Ivy","","Ivy menu")+btn("view:Sources",icon("Settings",17),"wide","Sources")+btn("app:Calendar","Fri May 14　4:05 PM","narrow");
    $("#dock").querySelectorAll("button").forEach(b=>b.classList.toggle("on",windows.has(b.dataset.m.split(":")[1])));
  }
  function down(which){
-   const entries=which==="Apps"?menuList.map(k=>["app:"+k,k]):which==="Ivy"?[["view:Today","Open Ivy"],["view:Daybook","Daybook"],["view:Review","Review drafts"],["view:Sources","Connected sources"]]:which==="Window"?[["desktop","Show desktop"],...Array.from(windows.keys(),k=>["app:"+k,k])]:[["film","Watch 85s"],["reset","Reset desktop"],["view:Daybook","Daily record"]];
+   const entries=which==="Apps"?[["app:Adapt","适配新应用"],...menuList.map(k=>["app:"+k,k])]:which==="Ivy"?[["view:Today","Open Ivy"],["view:Daybook","Daybook"],["view:Review","Review drafts"],["view:Sources","Connected sources"]]:which==="Window"?[["desktop","Show desktop"],...Array.from(windows.keys(),k=>["app:"+k,k])]:[["film","Watch 85s"],["reset","Reset desktop"],["view:Daybook","Daily record"]];
    menu=menu===which?"":which;
    $("#drop").innerHTML=menu?`<div class="popmenu" style="${which==="Ivy"?"":"left:14px"}">${entries.map(([k,t])=>btn(k,t)).join("")}</div>`:"";
  }
@@ -77,6 +78,7 @@
    $("#notice").innerHTML=`<div class="toast"><div class="line">${logo(26)}<b>Ivy</b><small>Personal agent</small>${btn("dismiss",icon("Close",15),"x","Dismiss")}</div><h3>${title}</h3><p>${info}</p>${buttons?`<div class="acts">${buttons}</div>`:""}</div>`;
  }
  function hint(k){
+   if(k==="Adapt"){$("#notice").innerHTML="";return}
    const s=state(),open=act("view:Daybook","查看记录"),blocked=(...keys)=>keys.some(x=>s.disabled.has(x)),off=()=>notice("Ivy 暂停读取此来源","你可以在 Sources 管理演示授权。",act("view:Sources","管理来源"));
    if(!k){$("#notice").innerHTML="";return}
    if(blocked(k))return off();
@@ -144,6 +146,10 @@
  }
  function paint(k){
    const w=windows.get(k);
+   if(w && k==="Adapt"){
+     if(!stopAdapter)stopAdapter=window.mountAdapterDemo(w.querySelector(".mbody"),logo,notice,()=>{$("#notice").innerHTML=""});
+     return;
+   }
    if(w)w.querySelector(".mbody").innerHTML=content(k);
  }
  function refresh(){
@@ -154,7 +160,7 @@
    if(k==="Ivy"){openIvy("Today");return}
    if(!windows.has(k)){
      const w=document.createElement("section");w.dataset.win=k;w.className="mwin";
-     w.innerHTML=`<div class="grip"><div class="lights">${[["close","×"],["min","−"],["zoom","+"]].map(([cmd,g])=>`<button data-m="${cmd}" data-glyph="${g}" aria-label="${cmd} ${k}"></button>`).join("")}</div>${k}</div><div class="mbody"></div>`;
+     w.innerHTML=`<div class="grip"><div class="lights">${[["close","×"],["min","−"],["zoom","+"]].map(([cmd,g])=>`<button data-m="${cmd}" data-glyph="${g}" aria-label="${cmd} ${k}"></button>`).join("")}</div>${k==="Adapt"?"新应用　·　柔性适配":k}</div><div class="mbody"></div>`;
      mac.append(w);windows.set(k,w);layout(w);
    }
    paint(k);focus(k);hint(k);
@@ -172,7 +178,7 @@
  function zoom(w){w.classList.toggle("max");layout(w);$("#notice").innerHTML=""}
  function hideWindow(k,remove){
    const w=windows.get(k);if(!w)return;
-   if(remove){w.remove();windows.delete(k)}else w.hidden=true;
+   if(remove){if(k==="Adapt"){stopAdapter?.();stopAdapter=null}w.remove();windows.delete(k)}else w.hidden=true;
    const last=Array.from(windows.values()).filter(x=>!x.hidden).sort((a,b)=>b.style.zIndex-a.style.zIndex)[0];
    focus(last?.dataset.win||"");hint(current);
  }
@@ -194,7 +200,7 @@
    if(cmd==="zoom")zoom(windows.get(current));
    if(cmd==="desktop"){for(const w of windows.values())w.hidden=true;focus("");hint("")}
    if(cmd==="reset"){
-     action("reset");tid=mid=0;
+     stopAdapter?.();stopAdapter=null;action("reset");tid=mid=0;
      for(const w of windows.values())w.remove();
      windows.clear();for(const k of Object.keys(drafts))delete drafts[k];
      app("WeChat");

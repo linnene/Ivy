@@ -9,11 +9,11 @@ window.createIvyFilm=({film,icon,logo,symbol,pill,channels,clamp,smooth,spring})
  const cuts=[0,2.25,7.5,12.5,16.65,22.85,30,35.8];
  const colors=[245,214,189,35,151,263,31,229,146,201,233,173,245,246];
  const accents=["#343477","#245494","#007084","#815224","#176347","#5245ae","#924721","#007084","#286448","#166358","#3558a3","#14634e","#484a81","#49468c"];
- // [film second, scene, local time at entry]. The original multi-shot sequence
- // uses one continuous clock for the invitation, booking, plan and reply.
+ // [film second, scene, local time at entry]. The two phases of the new app demo
+ // share a continuous clock as the desktop changes color.
  const reels=[[0,null,0],[2.25,commute,0],[9.25,trip,2.25],[14.5,meeting,0],
-    [22.5,spending,0],[29.5,deadline,7.5],[34.5,family,0],[42.5,invitation,12.5],
-    [46.65,adapt,16.65],[52.85,schedule,22.85],[60,reply,30],[65.8,follow,0],
+    [22.5,spending,0],[29.5,deadline,7.5],[34.5,family,0],[42.5,adapt,0],
+    [46.65,adapt,4.15],[52.85,schedule,22.85],[60,reply,30],[65.8,follow,0],
     [70.8,memory,0],[75.8,bento,35.8]];
  const beats=reels.map(r=>r[0]);
  let duration=0;
@@ -69,7 +69,7 @@ window.createIvyFilm=({film,icon,logo,symbol,pill,channels,clamp,smooth,spring})
  }
  const name=(ic,txt)=>`<div class="line minor">${icon(ic,29)}${txt}</div>`;
  const check=()=>`<span class="badge">${icon("Check",23)}</span>`;
- const {chat,mail,peak}=window.ivyDesktop({icon});
+ const {chat,mail}=window.ivyDesktop({icon});
  const header=(title,done=false)=>`<div class="ivy-head">${logo(42)}Ivy <span> /　${title}</span>${done?check():""}</div>`;
  function source(kind,a,b,dock){
    const p=step(time,dock,.72),arrival=step(time,a+.48,.24),glow=step(time,a+.80,.34);
@@ -182,24 +182,40 @@ window.createIvyFilm=({film,icon,logo,symbol,pill,channels,clamp,smooth,spring})
    pop("scheduled",11.32,12.5,1210,726,369,check()+"Reminder scheduled","glass island",0,48)
  }
 
- function invitation(t){
-   heading(3,"识别邀约","微信里的一句话，触发一次日程检查");
-   source("reply",13.24,16.65,14.51);
-   transfer("19:00","WeChat",14.92,534,585,1184,485);
-   pop("invite",14.84,16.65,1210,518,568,`${header("Invitation")}<div class="rule"></div><div class="spread"><b>和 Mia 吃晚饭</b>${icon("WeChat",35)}</div><div class="metric">19:00</div><div class="line minor">${icon("Calendar")}正在核对今晚的安排</div>`,"glass box",143,0);
- }
+
  function adapt(t){
-   heading(4,"适配新应用","概念演示　·　首次读取已授权的攀岩预约");
-   const slide=step(t,18.34,.72),s=step(t,18.53,2.0);
-   const marks=[18.98,19.56,20.05].map(a=>step(t,a,.3));
-   pop("peak",17.42,22.83,800-349*slide,508+8*slide,830,peak(s,marks),"",0,120,1.14-.17*slide);
-   const rows=[["Book","活动","室内攀岩"],["Clock","时段","18:30 – 19:30"],["Pin","地点","江畔馆"]];
-   pop("mapping",18.68,22.84,1212,470,596,header("Adaptive capture")+`<div style="height:23px"></div>`+rows.map(([ic,k,v],i)=>`<div class="mapping">${icon(ic,25)}${k}<b style="transform:translateX(${(marks[i]-1)*55}px);opacity:${marks[i]}">${v}</b></div>`).join(''),"glass box",160,0);
-   pop("mapped",20.64,22.83,1212,716,513,check()+"已识别预约格式，可再次使用","glass island",0,-38);
+   heading(0,"自动适配陌生应用","首次接入，Ivy 自动提取事件流并配置 Trigger");
+   const dock=step(t,1.91,.86),on=step(t,2.15,.31);
+   const states=["洗涤中","漂洗中","脱水中","可取衣"];
+   const moments=[2.36,3.7,5.61,7.52],i=Math.max(0,moments.findLastIndex(a=>t>=a));
+   const picked=states[i],ready=i===3,show=step(t,7.52,.44);
+   const rule=window.IvyAdapter.propose({kind:"state",options:states});
+   const drum=`<svg viewBox="0 0 250 250" width="228" height="228"><defs><clipPath id="glassDrum"><circle cx="125" cy="125" r="89"/></clipPath></defs>
+    <circle cx="125" cy="125" r="116" fill="#fff" stroke="#bbe2ed" stroke-width="12"/>
+    <circle cx="125" cy="125" r="101" fill="#101f49"/>
+    <g clip-path="url(#glassDrum)"><circle cx="125" cy="125" r="91" fill="#244c91"/>
+     <g transform="rotate(${Math.min(t,7.52)*110} 125 125)"><path d="M24 86Q110 72 137 130T245 110V232H20Z" fill="#54a8ef"/>
+     <path d="M10 130Q102 77 158 144T245 123V247H14Z" fill="#80d7e4"/>
+     <path d="M0 166Q118 100 153 169T270 140V277H0Z" fill="#def7f9"/>
+     <g fill="#fff9"><circle cx="115" cy="82" r="9"/><circle cx="94" cy="65" r="5"/><circle cx="172" cy="126" r="7"/></g></g>
+     <circle cx="125" cy="125" r="92" opacity="${show}" fill="#16836f"/><path d="M76 128l30 30 66-68" stroke="#fff" stroke-width="13" fill="none" stroke-linecap="round" stroke-linejoin="round" opacity="${show}"/></g></svg>`;
+   const sourceUI=`<div class="source-window dayapp spin-source" style="width:697px;background:#f5fbff">
+     ${titleBar("Suds　/　自助洗衣","Home")}
+     <div style="padding:30px 36px 35px">
+      <div class="spread"><b style="font-size:27px;color:#204e92">Suds</b><span style="color:#44607a">${on>.5?"已授权 · 仅读取状态":"新应用 · 无专用适配器"}</span></div>
+      <div class="line" style="gap:43px;margin:27px 0">${drum}<div><div style="font-size:24px;color:#506588">3 号洗衣机</div><div style="font-size:54px;font-weight:700;color:${ready?"#157561":"#16355e"};margin:11px 0">${picked}</div><div style="font-size:21px;color:#4d6485">${ready?"本轮已结束":"标准模式　·　运行中"}</div></div></div>
+      <div style="display:flex;gap:8px">${states.map((v,j)=>`<div style="flex:1;font-size:21px;text-align:center;border-top:6px solid ${j<=i?(ready?"#148573":"#3576dc"):"#d4e0ed"};padding-top:11px;color:${j===i?"#102840":"#6c7d91"};font-weight:${j===i?700:400}">${v}</div>`).join("")}</div>
+     </div></div>`;
+   pop("suds",.78,10.35,800-390*dock,509+7*dock,697,sourceUI,"",0,91,1.15-.18*dock);
+   const stream=states.map((v,j)=>`<div style="display:flex;flex-direction:column;align-items:center;gap:12px;flex:1;${stagger(t,moments[j]+.12)}"><div style="width:15px;height:15px;border-radius:50%;background:${j===3?"#0a8165":"#3662ad"};box-shadow:0 0 0 5px #ffffffb0"></div><b style="font-size:23px">${v}</b></div>`).join("");
+   pop("adaptfeed",2.42,10.35,1150,366,709,`${header("Event stream")}<div style="position:relative;margin-top:39px;display:flex"><div style="position:absolute;top:6px;left:12.5%;width:${25*(step(t,3.68,.37)+step(t,5.57,.37)+step(t,7.48,.37))}%;height:3px;background:#3867a4"></div>${stream}</div>`,"glass box",120,0);
+   pop("condition",4.12,10.35,1150,591,709,`<div class="spread"><strong style="font-size:24px">Trigger　·　自动配置</strong><span style="font-size:21px;color:#11624f">${ready?"已触发 1 次":"已启用"}</span></div>
+     <div class="line" style="margin-top:23px;font-size:28px;font-weight:600"><span style="background:#d3eee7;color:#146451;border-radius:15px;padding:11px 20px">进入「${rule}」</span>${icon("Arrow",32)}${icon("Bell",29)}提醒取衣</div>`,"glass box",0,-41);
+   pop("pickup",7.98,10.35,1150,762,655,logo(42)+"3 号机洗好了，现在可以取衣。","glass island",0,39,1,"font-size:26px;font-weight:600");
  }
  function schedule(t){
    const shift=step(t,25.98,.44),ride=step(t,26.2,.69),move=step(t,26.83,.94);
-   if(t<25.98)heading(5,"发现日程冲突","七点的晚餐，撞上了攀岩课");
+   if(t<25.98)heading(5,"发现日程冲突","Mia 在微信约七点吃饭，撞上了攀岩课");
    place("options",800,130+35*(1-shift),1400,'<div class="headline">寻找可用时间</div><div class="hint">课程结束后，再留半小时赶去餐厅</div>',shift*(1-step(t,29.56,.42)),.86,0,"text-align:center;z-index:3");
    const x=m=>57+m*6.5;
    const tick=[0,30,60,90,120,150,180].map(m=>`<div style="position:absolute;top:0;left:${x(m)}px;height:263px;border-left:1px solid #20263922"><div style="transform:translate(-50%,-35px);font-size:22px;color:#454556">${18+Math.floor(m/60)}:${m%60?'30':'00'}</div></div>`).join("");
@@ -233,7 +249,7 @@ window.createIvyFilm=({film,icon,logo,symbol,pill,channels,clamp,smooth,spring})
      const k=(1-contract)*(1+(1-enter)*.45);
      place('tile'+i,800+(x-800)*k,450+(y-450)*k,w,`<div class="tilehead">${title}</div>${inner}`,step(t,a,.3)*(1-contract),(.57+.43*enter)*(1-.9*contract),0,`height:${h}px`,"glass board");
    };
-   tile(0,286,208,420,256,"跨应用联动",`<div style="display:grid;grid-template-columns:repeat(3,67px);gap:7px 25px;zoom:.82">${channels.map((ic,j)=>`<div style="transform:translateY(${5*Math.sin(2.3*t+j)}px)">${symbol(ic,39)}</div>`).join("")}</div>`);
+   tile(0,286,208,420,256,"自动适配新应用",`<div class="line" style="gap:9px;font-size:25px">${icon("Clock",30)} 事件流 ${icon("Arrow",31)} <b>Trigger</b></div>`);
    tile(1,800,194,562,228,"主动避开冲突",`<div class="line" style="font-size:47px;letter-spacing:-.05em"><s style="opacity:.48">19:00</s>${icon("Arrow",48)}<b style="color:#146c60">20:00</b></div>`);
    tile(2,1314,192,420,224,"通勤与出行",`<div class="line">${icon("Pin",39)}<b style="font-size:35px">08:20 出发</b></div>`);
    tile(7,1314,452,420,252,"会议待办",`<div class="line">${icon("Book",38)}<b>海报预览　15:00</b></div>`);
@@ -264,7 +280,7 @@ window.createIvyFilm=({film,icon,logo,symbol,pill,channels,clamp,smooth,spring})
    const idx=beats.findLastIndex(a=>t>=a);
    if(idx>0){
      const [start,scene,offset]=reels[idx];
-     duration=(beats[idx+1]??85)-start;
+     duration=scene===adapt?10.35:(beats[idx+1]??85)-start;
      time=t-start+offset;
      scene(time);
    }

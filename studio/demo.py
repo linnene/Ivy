@@ -25,7 +25,7 @@ html = html.replace(
     '<link rel="stylesheet" href="mac.css">',
     "<style>" + (web / "mac.css").read_text() + "</style>",
 )
-for name in ["sources", "film", "main", "desk", "mac"]:
+for name in ["sources", "adapter", "film", "main", "desk", "mac"]:
     html = html.replace(
         f'<script src="{name}.js"></script>',
         "<script>" + (web / f"{name}.js").read_text() + "</script>",
@@ -57,6 +57,73 @@ with sync_playwright() as p:
     page.wait_for_selector("#mac .toast")
     page.wait_for_timeout(430)
     shot("preview")
+    desktop("app:Adapt")
+
+    def lab(key):
+        page.locator(f'[data-a="{key}"]').click()
+
+    def expect_lab(phrase):
+        page.wait_for_function(
+            "v=>document.querySelector('#lab-panel').innerText.includes(v)", arg=phrase
+        )
+
+    def attach():
+        lab("grant")
+        lab("play")
+
+    lab("step")
+    expect_lab("等待授权")
+    lab("sample0")
+    lab("grant")
+    assert page.input_value("#lab-target") == "可取衣"
+    page.wait_for_function(
+        "document.querySelector('#lab-panel').innerText.includes('已触发 1 次')",
+        timeout=7500,
+    )
+    page.wait_for_timeout(460)
+    shot("adapter")
+    lab("grant")
+    lab("step")
+    expect_lab("等待授权")
+    lab("sample1")
+    attach()
+    assert page.input_value("#lab-target") == "待取件"
+    lab("toggle")
+    lab("step")
+    lab("step")
+    expect_lab("已触发 0 次")
+    lab("toggle")
+    page.select_option("#sample-app select", label="已签收")
+    page.select_option("#sample-app select", label="待取件")
+    expect_lab("已触发 1 次")
+    page.select_option("#sample-app select", label="待取件")
+    expect_lab("已触发 1 次")
+    lab("sample2")
+    attach()
+    for _ in range(3):
+        lab("step")
+    expect_lab("已触发 1 次")
+    lab("sample3")
+    page.fill("#lab-name", "Harbor")
+    page.fill("#lab-object", "样品 112")
+    page.fill("#lab-values", "待处理，处理中，已就绪")
+    lab("create")
+    attach()
+    assert page.input_value("#lab-target") == "已就绪"
+    lab("step")
+    lab("step")
+    expect_lab("已触发 1 次")
+    lab("sample3")
+    page.fill("#lab-values", "登记，完成，可领取")
+    lab("create")
+    attach()
+    expect_lab("请选择触发条件")
+    page.select_option("#lab-target", label="可领取")
+    lab("step")
+    lab("step")
+    expect_lab("已触发 1 次")
+    page.locator(".mwin:not(.sleep) [data-m=close]").click()
+    print("adapter demo passed")
     grip = page.locator(".grip").first.bounding_box()
     page.mouse.move(grip["x"] + 180, grip["y"] + 15)
     page.mouse.down()
@@ -171,8 +238,8 @@ with sync_playwright() as p:
         (41, ".wx-ui"),
         (69, ".gallery-ui"),
         (33.95, ".qq-ui"),
-        (45.73, ".wx-ui"),
-        (51.80, ".peak"),
+        (45.73, ".spin-source"),
+        (51.80, ".spin-source"),
         (55.30, ".ivy-head"),
         (64.60, ".wx-ui"),
         (84.70, ".menu"),
@@ -186,7 +253,9 @@ with sync_playwright() as p:
         (41, "未下单"),
         (69.4, "取消提醒"),
         (74.6, "查看回执"),
-        (51.80, "18:30 – 19:30"),
+        (48.2, "Trigger"),
+        (51.80, "已触发 1 次"),
+        (51.80, "提醒取衣"),
         (55.30, "重叠 30 分钟"),
         (58.70, "建议 20:00"),
         (64.70, "八点见可以吗"),
