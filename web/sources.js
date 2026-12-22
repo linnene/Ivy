@@ -48,7 +48,7 @@ window.ivyDesktop=({icon})=>{
      </div>
      <div class="native-thread">
        <div class="native-header"><strong>${title}</strong><div class="native-tools">${q?glyph("phone")+glyph("video")+glyph("folder"):""}${glyph("dots")}</div></div>
-       <div class="history"><div class="stamp">${reply?'16:30':fam?'15:18':q?'14:05':'12:28'}</div>${body}</div>
+       <div class="history"><div class="stamp">${reply?'16:05':fam?'15:18':q?'14:05':'12:28'}</div>${body}</div>
        <div class="compose"><div class="native-tools">${['smile',q?'pic':'heart','folder','cut','Clock'].map(k=>glyph(k)).join('')}<div style="flex:1"></div>${q?glyph('people'):glyph('phone')+glyph('video')}</div>
        <div class="send-sample">发送${q?'　⌄':''}</div></div>
      </div>
@@ -60,9 +60,9 @@ window.ivyDesktop=({icon})=>{
     <div class="mail-bar">${traffic}<span>${icon("Mail",21)} 收件箱</span><div class="native-tools">${['Undo','folder','Bell','dots','search'].map(k=>glyph(k)).join('')}</div></div>
     <div class="mail-index">${[["North Air","航班时间调整通知","东京 → 札幌"],["海岸酒店","预订已确认","感谢您的预订"],["Mia","周末出行","这是我们的行程单"],["摄影社","春季摄影展","邀请你参观摄影展"]].map(([a,b,c])=>`<div><b>${a}</b><div>${b}</div><span>${c}</span></div>`).join('')}</div>
     <div class="mail-reader">
-      <div class="mail-from"><span>${icon("Travel",26)}</span><div><b>North Air</b><div>发送至　我</div></div><time>13:42</time></div>
+      <div class="mail-from"><span>${icon("Travel",26)}</span><div><b>North Air</b><div>发送至　我</div></div><time>08:56</time></div>
       <div class="mail-title">航班时间调整通知</div>
-      <div style="font-size:18px;line-height:1.7">您好，您的航班起飞时间已有调整。</div>
+      <div style="font-size:18px;line-height:1.7">您好，您明天的航班起飞时间已有调整。</div>
       <div class="airline"><div class="spread"><strong>HND</strong><div class="flightline"><div style="transform:translateX(${u*157}px) rotate(90deg)">${icon("Travel",31)}</div></div><strong>CTS</strong></div>
        <div class="spread"><span>东京羽田</span><span>札幌新千岁</span></div>
        <div class="flighttime">起飞时间　<s>12:10</s>　→　${mark('14:30',v)}</div></div>

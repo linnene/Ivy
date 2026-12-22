@@ -2,6 +2,7 @@
 
 from pathlib import Path
 import os
+import base64
 from playwright.sync_api import sync_playwright
 
 root = Path(__file__).resolve().parents[1]
@@ -25,6 +26,8 @@ for name in ["sources", "film", "main", "desk"]:
         f'<script src="{name}.js"></script>',
         "<script>" + (web / f"{name}.js").read_text() + "</script>",
     )
+audio = base64.b64encode((root / "assets/Ivy-fx.mp3").read_bytes()).decode()
+html = html.replace("../assets/Ivy-fx.mp3", "data:audio/mpeg;base64," + audio)
 file = out / "Ivy.html"
 file.write_text(html)
 with sync_playwright() as p:
@@ -42,6 +45,24 @@ with sync_playwright() as p:
         page.screenshot(path=str(out / (name + ".jpg")), type="jpeg", quality=93)
 
     shot("preview")
+    click("Daybook")
+    shot("daybook")
+    click("traffic")
+    assert "08:35" in page.inner_text("main")
+    click("work")
+    assert "Preview ready" in page.inner_text("main")
+    click("receipt")
+    assert "LC-05268" in page.inner_text("dialog")
+    click("close")
+    click("submit")
+    assert "reminder cleared" in page.inner_text("main")
+    click("Reminders")
+    assert "Photo club" not in page.inner_text("main")
+    click("Sources")
+    click("src10")
+    click("Daybook")
+    assert "Submitted" not in page.inner_text("main")
+    click("reset")
     click("detail0")
     assert "20:00" in page.inner_text("dialog")
     click("ride45")
@@ -78,30 +99,45 @@ with sync_playwright() as p:
     click("Reminders")
     click("reset")
     click("film")
+    page.wait_for_function("document.querySelector('#fx').currentTime > .05")
+    page.click("#sound")
+    assert page.eval_on_selector("#fx", "e=>e.muted")
+    page.click("#sound")
     page.click("#toggle")
+    assert page.eval_on_selector(
+        "#fx", "e=>e.paused && !e.muted && Math.abs(e.duration-85)<.1"
+    )
     for second, selector in [
-        (6.68, ".mail-ui"),
-        (11.95, ".qq-ui"),
-        (15.73, ".wx-ui"),
-        (21.8, ".peak"),
-        (25.3, ".ivy-head"),
-        (34.6, ".wx-ui"),
-        (44.7, ".menu"),
+        (8, ".map-ui"),
+        (13.68, ".mail-ui"),
+        (21, ".notes-ui"),
+        (41, ".wx-ui"),
+        (69, ".gallery-ui"),
+        (33.95, ".qq-ui"),
+        (45.73, ".wx-ui"),
+        (51.80, ".peak"),
+        (55.30, ".ivy-head"),
+        (64.60, ".wx-ui"),
+        (84.70, ".menu"),
     ]:
         page.evaluate("t=>paint(t)", second)
         assert page.locator(selector).count() == 1
         assert page.locator(".source-window .glass").count() == 0
-        assert page.locator("#sound,audio").count() == 0
+        assert page.locator("#sound,audio").count() == 2
     for t, phrase in [
-        (21.8, "18:30 – 19:30"),
-        (25.3, "重叠 30 分钟"),
-        (28.7, "建议 20:00"),
-        (34.7, "八点见可以吗"),
-        (44, "Ivy keeps up."),
+        (28, "已合并两条记录"),
+        (41, "未下单"),
+        (69.4, "取消提醒"),
+        (74.6, "查看回执"),
+        (51.80, "18:30 – 19:30"),
+        (55.30, "重叠 30 分钟"),
+        (58.70, "建议 20:00"),
+        (64.70, "八点见可以吗"),
+        (84.00, "Ivy keeps up."),
     ]:
         page.evaluate("t=>paint(t)", t)
         assert phrase in page.inner_text("#film"), (t, phrase)
-    assert page.evaluate("typeof window.ivySound") == "undefined"
+    assert page.eval_on_selector("#fx", "e=>e.paused")
     page.click("#exit")
     assert page.locator("main").is_visible()
     assert not errors, errors

@@ -2,14 +2,15 @@
 
 **A personal agent for everyday plans.** Mia suggests dinner at seven. A climbing class ends at 7:30. With half an hour to get there, Ivy proposes eight and leaves the reply for you to review.
 
-[Watch the 45-second film](https://github.com/linnene/Ivy/raw/main/assets/Ivy-45s.mp4) · [中文说明](README.zh-CN.md) · [How the agent works](#how-it-works)
+[Watch the 85-second film](https://github.com/linnene/Ivy/raw/main/assets/Ivy-85s.mp4) · [中文说明](README.zh-CN.md) · [How the agent works](#how-it-works)
 
 ![Ivy showing a scheduling conflict, flight update, photo deadline and two items for review](assets/preview.jpg)
 
 ## Try it in a minute
 
-Download this repository, then open [web/index.html](web/index.html) in a browser. No build, network connection or account sign-in is needed. Select **Watch 45s** for the feature tour, or explore the sample day yourself. The film is silent. Peak is a fictional booking app. Automatic screen interpretation is a concept preview. The browser uses a sample booking and a selectable travel buffer. In **Today → Dinner with Mia → Details**, change the travel time to see the proposal and unsaved reply recalculate. Saving a draft sends nothing. Fictional WeChat, QQ and Mail windows show the incoming messages, while Ivy's glass panels show the resulting actions.
+Download this repository, then open [web/index.html](web/index.html) in a browser. No build, network connection or account sign-in is needed. Select **Watch 85s** for the feature tour, or explore the sample day yourself. The film uses subtle action sounds without narration or music. Choose Mute for a silent presentation. Peak is a fictional booking app. Automatic screen interpretation is a concept preview. The browser uses a sample booking and a selectable travel buffer. In **Today → Dinner with Mia → Details**, change the travel time to see the proposal and unsaved reply recalculate. Saving a draft sends nothing. Fictional WeChat, QQ and Mail windows show the incoming messages, while Ivy's glass panels show the resulting actions.
 
+- Open **Daybook** to simulate traffic, mark a meeting task as done, compare a receipt to a payment or simulate a successful photo submission. The submission clears the matching reminder. These examples use local browser data only.
 - Open **Flight to Sapporo** and undo the change.
 - Disable WeChat in **Sources** to see which records depend on it.
 - Go to **Review**, edit the reply and save the draft. Approving the shopping list records a local decision only.
@@ -93,14 +94,15 @@ In one run, the base model chose *ignore* on every example (27/324 correct). LoR
 
 ## Rebuild the film
 
-Install Playwright for Python, its Chromium browser, and FFmpeg with libx264. From the project root run
+Install Playwright for Python, its Chromium browser, and FFmpeg with libx264, AAC and libmp3lame. From the project root run
 
 ```sh
+python -m pip install playwright numpy scipy
 python -m playwright install chromium
 python studio/demo.py
 python studio/render.py
 ```
 
-Set `IVY_BROWSER` to a Chromium executable if needed. Set `IVY_WORKERS` to control parallelism. The renderer samples the browser at 30 frames per second for 45 seconds. Use a CJK font such as Noto Sans CJK SC for the chapter headings. The renderer exports a video-only MP4. The desktop windows use original HTML, CSS and fictional messages. To draw study charts, install Matplotlib and NumPy and run `python studio/charts.py runs/example`.
+Set `IVY_BROWSER` to a Chromium executable if needed. Set `IVY_WORKERS` to control parallelism. The renderer samples the browser at 30 frames per second for 85 seconds. Use a CJK font such as Noto Sans CJK SC for the chapter headings. The renderer generates original effects with NumPy and SciPy and exports an MP4 with stereo AAC. The desktop windows use original HTML, CSS and fictional messages. To draw study charts, install Matplotlib and NumPy and run `python studio/charts.py runs/example`.
 
 All marks belong to their respective owners. Ivy is an independent prototype.

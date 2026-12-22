@@ -41,11 +41,13 @@ const clamp=x=>Math.max(0,Math.min(1,x)),smooth=x=>clamp(x)**2*(3-2*clamp(x)),sp
 const paint=window.createIvyFilm({film,icon,logo,symbol,pill,channels,clamp,smooth,spring});
 function size(){film.style.transform="translate("+Math.max(0,(innerWidth-innerHeight*16/9)/2)+"px,"+Math.max(0,(innerHeight-innerWidth*9/16)/2)+"px) scale("+Math.min(innerWidth/1600,innerHeight/900)+")"}
 size();window.addEventListener("resize",size);
+const fx=$("#fx");
+$("#sound").onclick=()=>{fx.muted=!fx.muted;$("#sound").textContent=fx.muted?"Unmute":"Mute";$("#sound").setAttribute("aria-pressed",String(fx.muted))};
 let start=0,at=0,playing=false,raf;
-function frame(){if(!playing)return;at=Math.min(45,(performance.now()-start)/1000);paint(at);$("#seek").value=at;if(at>=45){playing=false;$("#toggle").textContent="Replay"}else raf=requestAnimationFrame(frame)}
-function play(){if(at>=45)at=0;playing=true;start=performance.now()-at*1000;$("#toggle").textContent="Pause";frame()}
-function pause(){playing=false;cancelAnimationFrame(raf);$("#toggle").textContent="Play"}
-$("#seek").oninput=e=>{pause();at=+e.target.value;paint(at)};
+function frame(){if(!playing)return;at=Math.min(85,(performance.now()-start)/1000);if(!fx.paused&&Math.abs(fx.currentTime-at)>.12)fx.currentTime=at;paint(at);$("#seek").value=at;if(at>=85){fx.pause();playing=false;$("#toggle").textContent="Replay"}else raf=requestAnimationFrame(frame)}
+function play(){if(at>=85)at=0;playing=true;fx.currentTime=at;fx.play().catch(()=>{});start=performance.now()-at*1000;$("#toggle").textContent="Pause";frame()}
+function pause(){fx.pause();playing=false;cancelAnimationFrame(raf);$("#toggle").textContent="Play"}
+$("#seek").oninput=e=>{pause();at=+e.target.value;fx.currentTime=at;paint(at)};
 $("#toggle").onclick=()=>playing?pause():play();
 function movie(record=false){desk.hidden=true;film.hidden=false;controls.hidden=record;at=0;if(!record)play()}
 function back(){pause();film.hidden=true;desk.hidden=false;controls.hidden=true;$("#wall").style.transform="scale(1.08)"}

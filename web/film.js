@@ -7,13 +7,21 @@ window.createIvyFilm=({film,icon,logo,symbol,pill,channels,clamp,smooth,spring})
  const ctx=canvas.getContext("2d"),cache=new Map();
  const mix=(x,y,k)=>x+(y-x)*k,step=(t,a,d)=>smooth((t-a)/d);
  const cuts=[0,2.25,7.5,12.5,16.65,22.85,30,35.8];
- const colors=[246,196,263,229,146,201,233,246];
- const accents=["#343477","#3c5899","#5245ae","#007084","#286448","#166358","#3558a3","#49468c"];
+ const colors=[245,214,189,35,151,263,31,229,146,201,233,173,245,246];
+ const accents=["#343477","#245494","#007084","#815224","#176347","#5245ae","#924721","#007084","#286448","#166358","#3558a3","#14634e","#484a81","#49468c"];
+ // [film second, scene, local time at entry]. The original multi-shot sequence
+ // uses one continuous clock for the invitation, booking, plan and reply.
+ const reels=[[0,null,0],[2.25,commute,0],[9.25,trip,2.25],[14.5,meeting,0],
+    [22.5,spending,0],[29.5,deadline,7.5],[34.5,family,0],[42.5,invitation,12.5],
+    [46.65,adapt,16.65],[52.85,schedule,22.85],[60,reply,30],[65.8,follow,0],
+    [70.8,memory,0],[75.8,bento,35.8]];
+ const beats=reels.map(r=>r[0]);
+ let duration=0;
  let frame=0,time=0;
  function liquid(t){
-    const cut=cuts.findLastIndex(x=>t>=x-.55);
-    const hue=mix(colors[Math.max(0,cut-1)],colors[cut],step(t,cuts[cut]-.55,1.1));
-    const phase=t*.78+cuts.slice(1).reduce((s,q)=>s+1.06*step(t,q-.68,1.28),0);
+    const cut=beats.findLastIndex(x=>t>=x-.55);
+    const hue=mix(colors[Math.max(0,cut-1)],colors[cut],step(t,beats[cut]-.55,1.1));
+    const phase=t*.78+beats.slice(1).reduce((s,q)=>s+1.06*step(t,q-.68,1.28),0);
     const c=ctx;c.setTransform(1.2,0,0,1.2,0,0);
     const tint=(l,s=42,shift=0,a=1)=>`hsla(${hue+shift},${s}%,${l}%,${a})`;
     const grad=(x,y,X,Y,list)=>{let g=c.createLinearGradient(x,y,X,Y);list.forEach(([k,v])=>g.addColorStop(k,v));return g};
@@ -53,7 +61,7 @@ window.createIvyFilm=({film,icon,logo,symbol,pill,channels,clamp,smooth,spring})
    place(id,x+dx*(1-v),y+dy*(1-v)-out*52,w,html,step(time,a,.26)*(1-out),scale*(.78+.22*v)*(1-.13*out),tilt*(1-v),style,kind)
  }
  function heading(n,words,hint,side=false){
-   const a=cuts[n],b=n===5?25.98:cuts[n+1]+.1;
+   const a=cuts[n],b=n===0?duration:n===5?25.98:cuts[n+1]+.1;
    const settle=step(time,a+.34,.76);
    const x=side?mix(800,422,settle):800,y=mix(425,side?310:130,settle);
    let title=[...words].map((s,j)=>{const t=time-a-.034*j;return `<span style="display:inline-block;opacity:${step(t,0,.19)};transform:translateY(${(1-spring(t/.81))*55}px)">${s}</span>`}).join("");
@@ -72,8 +80,90 @@ window.createIvyFilm=({film,icon,logo,symbol,pill,channels,clamp,smooth,spring})
    const u=step(time,start,.64);
    if(u>0&&u<1)place("data",mix(x,endX,u),mix(y,endY,u)-111*Math.sin(Math.PI*u),172,pill(label,ic,true),Math.sin(u*Math.PI),1.1,0,"z-index:8");
  }
+
+ const traffic=`<div class="traffic"><i></i><i></i><i></i></div>`;
+ const titleBar=(n,ic)=>`<div class="appbar">${traffic}${icon(ic,22)}<b>${n}</b><span style="margin-left:auto">•••</span></div>`;
+ const bright=(s,q)=>`<b style="background:linear-gradient(#ffe98b,#ffe98b) left/ ${100*q}% 100% no-repeat">${s}</b>`;
+ const stagger=(t,a)=>`opacity:${step(t,a,.32)};transform:translateY(${25*(1-spring((t-a)/.84))}px)`;
+ function commute(t){
+   heading(0,"提前出门提醒","九点到公司，路上要多花十五分钟");
+   const dock=step(t,2.18,.88),slow=step(t,1.62,.65),draw=step(t,1.02,1.55);
+   const route="M84 308L162 260 241 276 290 199 413 167 489 181 537 105 707 65";
+   const streets=Array.from({length:13},(_,i)=>`<path d="M${-70+i*80} -40l-247 502M-70 ${i*57-165}l980 228" stroke="white" stroke-width="${i%3?7:17}"/>`).join('');
+   const map=`<svg width="100%" viewBox="0 0 830 395">
+    <rect width="830" height="395" fill="#e7e6dd"/>
+    <path d="M11 370l73-148 136 30-62 143zM553 0l-51 91 125 21 52-112ZM664 272l166 37v85H600z" fill="#b2daa0"/>
+    ${streets}
+    <path d="M335 -26 C400 105 289 235 495 309 S727 266 797 445" fill="none" stroke="#9ccfee" stroke-width="56"/>
+    <path d="${route}" fill="none" stroke="white" stroke-width="26" stroke-linejoin="round"/>
+    <path d="${route}" fill="none" stroke="#286ade" stroke-width="16" stroke-linejoin="round" pathLength="1" stroke-dasharray="${draw} 1"/>
+    <path d="M290 199 413 167 489 181" fill="none" stroke="#fa6442" stroke-width="16" stroke-linejoin="round" pathLength="1" stroke-dasharray="${slow} 1"/>
+    <circle cx="84" cy="308" r="${14+11*Math.sin(t*4)**2}" fill="#2376ee48"/><circle cx="84" cy="308" r="11" fill="#1a67dd" stroke="white" stroke-width="5"/>
+    <circle cx="707" cy="65" r="13" fill="#232639" stroke="white" stroke-width="5"/>
+    <g font-size="21" fill="#32343c" font-weight="600" stroke="#fff" stroke-width="5" paint-order="stroke"><text x="103" y="342">家</text><text x="730" y="71">公司</text><text x="342" y="133">滨河路</text></g>
+    <g transform="translate(520 258)"><rect width="238" height="78" rx="16" fill="white"/><text x="22" y="49" font-size="31" font-weight="700" fill="#243858">${Math.round(25+15*slow)} 分钟</text><text x="146" y="48" fill="#b33826" font-size="20" opacity="${slow}">拥堵</text></g>
+   </svg>`;
+   pop("map",.76,7,800-353*dock,519,830,`<div class="source-window dayapp map-ui">${titleBar("地图　 /　 通勤路线","Pin")}${map}</div>`,"",0,80,1.18-.20*dock);
+   const moved=step(t,3.78,1.06);
+   pop("arrival",2.66,6.99,1210,469,579,`${header("Commute")}<div class="rule"></div><div class="spread"><span>到达公司</span><strong>09:00</strong></div><small style="margin:34px 0 4px">建议出门时间</small><div class="line"><s style="opacity:.55;font-size:37px">08:35</s>${icon("Arrow",34)}<b style="font-size:67px;color:#254f96;letter-spacing:-3px">08:${35-Math.round(15*moved)}</b></div>`,"glass box",145,0);
+   transfer("40 min","Clock",3.18,660,616,1250,492);
+   pop("earlier",4.91,7,1210,722,470,icon("Bell",29)+"出门提醒已提前 15 分钟","glass island",0,36);
+ }
+ function meeting(t){
+   heading(0,"整理会议待办","从纪要里找出你负责的部分，附上要用的文件");
+   const dock=step(t,2.23,.78);
+   const paper=`<div class="source-window dayapp notes-ui">${titleBar("备忘录","Book")}
+     <div style="display:flex;height:430px"><div class="notes-side">所有备忘录<b>夏日市集周会<small>今天　10:10</small></b>场地确认单<br>摄影社选片<br>周末行程</div>
+     <div style="padding:32px 30px;text-align:left;flex:1"><strong style="font-size:32px">夏日市集周会</strong>
+     <div style="color:#777;margin:9px 0 26px">5 月 14 日　·　宣传组</div>
+     <div style="font-size:23px;line-height:2.25">小林负责摊位图，周一前交。<br>${bright("我来改海报",step(t,1.42,.36))}，${bright("今天 15:00 前",step(t,1.97,.36))}发预览。<br>阿远确认现场桌椅数量。</div>
+     <div class="filetag">${icon("Book",26)} 市集海报_v3.pdf</div></div></div></div>`;
+   pop("minutes",.81,7.98,800-348*dock,514,830,paper,"",0,85,1.15-.18*dock);
+   pop("task",2.75,7.99,1211,489,598,`${header("My tasks")}<div class="rule"></div>
+    <div class="line" style="${stagger(t,3.2)}">${icon("Check",30)}<strong style="font-size:31px">修改海报，发预览</strong></div>
+    <div class="line" style="margin:26px 0;${stagger(t,3.97)}">${icon("Clock",29)}<b style="font-size:36px;color:#75401c">今天 15:00 前</b></div>
+    <div style="${stagger(t,4.73)};background:#ffffffa8;border-radius:18px;padding:18px" class="line">${icon("Book",28)}市集海报_v3.pdf</div>`,"glass box",140,0);
+   transfer("PDF","Book",4.26,534,620,1124,620);
+   pop("owner",5.47,7.95,1210,741,409,check()+"已关联原始纪要和附件","glass island",0,44);
+ }
+ function spending(t){
+   heading(0,"自动记账去重","小票和支付通知，指向同一笔午餐");
+   const fold=step(t,3.45,.89),bill=(id,y,title,amount,d,color,ic)=>pop(id,d,7,800-352*fold,515+y*(1-fold),691,
+    `<div class="slip" style="border-left:9px solid ${color}"><div class="line" style="color:${color};font-size:20px">${icon(ic,25)}<b>${title}</b><span style="margin-left:auto;color:#555">12:18</span></div>
+    <div class="spread" style="margin:18px 0 12px"><b style="font-size:28px">青柠小馆</b><strong style="font-size:42px;letter-spacing:-2px">${amount}</strong></div><div style="font-size:20px;color:#54535c">订单号　${bright("LC-05268",step(t,2.46,.48))}</div></div>`,"",y*.57,50,1-.06*fold,`z-index:${y>0?1:2};opacity:${step(t,d,.35)*(1-step(t,6.57,.43))*(y>0?1-fold:1)}`,y*.016);
+   bill("receipt",-122,"电子小票","¥ 36.00",.78,"#95542e","Book");
+   bill("payment",122,"支付通知","− ¥ 36.00",1.51,"#13745c","Check");
+   pop("merge",2.76,3.96,800,511,283,icon("Check",25)+"订单号相同","dark island",0,0,1,"z-index:4");
+   pop("ledger",3.85,6.99,1189,520,615,`${header("Spending")}<div class="rule"></div><div class="spread"><b>餐饮　·　午餐</b>${pill("1 笔","Check")}</div><div style="font-size:73px;font-weight:650;letter-spacing:-.058em;margin:22px 0">¥36.00</div><div class="line" style="color:#166648;${stagger(t,4.62)}">${icon("Check",30)}已合并两条记录</div>`,"glass box",140,0);
+ }
+
+ function family(t){
+   heading(0,"整理家庭采购","从家人留言中提取商品，付款前由你确认");
+   source("family",.73,7.99,2.21);
+   const goods=[["牛奶","Milk",4.20,"#5480b3"],["燕麦","Oats",3.50,"#a46a31"],["咖啡","Coffee",12,"#703c28"]];
+   const sum=goods.reduce((v,g,i)=>v+g[2]*step(t,3.41+i*.64,.5),0);
+   pop("basket",2.62,7.98,1210,500,612,`${header("Weekly shop")}<div style="margin:20px 0">${goods.map(([g,en,p,color],i)=>`<div class="spread" style="height:78px;border-top:1px solid #20234020;${stagger(t,3.41+i*.64)}"><div class="line"><div style="color:${color}">${icon("Bag",31)}</div><strong>${g}</strong> <small>${en}</small></div><span>¥${p.toFixed(2)}</span></div>`).join("")}</div><div class="spread"><h2>¥${sum.toFixed(2)}</h2>${pill("Review basket","Next",true)}</div>`,"glass box",140,0);
+   goods.forEach(([g],i)=>transfer(g,"Bag",3.04+i*.64,542+i*54,598,1030,383+78*i));
+   pop("guard",5.51,7.95,1210,788,356,icon("Clock",25)+"待确认，未下单","glass island");
+ }
+ function follow(t){
+   heading(0,"到点再检查","照片已提交，原定的提醒就不用发了");
+   const ok=step(t,2.47,.46);
+   pop("submission",.79,5,451,504,775,`<div class="source-window dayapp gallery-ui">${titleBar("摄影社　 /　 作品提交回执","Grid")}
+    <div class="spread" style="padding:41px;gap:32px">
+    <svg width="276" height="280" viewBox="0 0 276 280" style="border-radius:7px"><rect width="276" height="280" fill="#f6dcbc"/><circle cx="177" cy="86" r="51" fill="#ff805a"/><path d="M0 122Q54 100 112 130T276 121V280H0Z" fill="#446782"/><path d="M0 152H276V280H0Z" fill="#76989c"/><path d="M145 159h61m-70 9h58m-41 10h58m-79 13h60m-33 10h44m-50 19h18" stroke="#ffdea9" stroke-width="4"/><path d="M0 230l79-29 33 15 104 64H0Z" fill="#192e39"/><path d="M41 225v-110h6v110M8 140l39-48 40 48Z" fill="#192e39"/></svg>
+    <div style="flex:1;text-align:left"><b style="font-size:37px">海边日落</b><p style="margin:21px 0">摄影社春季征集</p><div class="line" style="font-size:24px;color:#14634e">${icon('Check',26)}16:12 提交成功</div><div style="margin-top:33px;color:#696970">sunset.jpg　·　4.6 MB</div></div></div></div>`,"",0,95,1);
+   pop("recheck",1.38,5,1195,507,614,`${header("Reminders")}<div class="rule"></div><div class="line" style="opacity:${1-.49*ok};position:relative">${icon('Bell',32)}<strong style="font-size:30px">16:30　提交照片</strong><div style="position:absolute;left:0;top:51%;height:3px;background:#2d2a31;width:${ok*68}%"></div></div><div style="margin-top:32px;color:#155745;font-size:29px;font-weight:600" class="line">${ok>.55?check()+"已完成，取消提醒":icon("Clock",31)+"正在核对回执"}</div>`,"glass box",112,0);
+   transfer("已提交","Check",2.07,523,546,1110,487);
+ }
+ function memory(t){
+   heading(0,"留下可查的记录","晚上打开 Ivy，今天的进展和明天的安排都在这里");
+   const rows=[["Book","市集海报","已关联会议纪要与附件","市集海报_v3.pdf"],["Check","摄影社投稿","已提交，提醒已取消","查看回执"],["Travel","明天去札幌","11:00 出发，14:30 起飞","查看航班邮件"]];
+   pop("journal",.72,5,800,530,1160,`${header("Daily summary")}<div style="margin-top:28px">${rows.map(([ic,n,desc,link],i)=>`<div class="line" style="height:109px;border-top:1px solid #24263720;gap:24px;${stagger(t,1.08+i*.47)}">${symbol(ic,33)}<strong style="width:184px;font-size:29px">${n}</strong><span class="grow" style="color:#464755">${desc}</span>${pill(link,"Next")}</div>`).join("")}</div>`,"glass box",0,100);
+ }
+
  function trip(t){
-   heading(1,"联动更新行程","航班延误，出发和接机安排跟着调整");
+   heading(1,"联动更新行程","明天的航班延误了，出发和接机时间一起调整");
    source("mail",3.04,7.5,4.15);
    transfer("14:30","Travel",4.76,679,651,1175,492);
    pop("tripTag",4.52,7.5,1205,286,318,logo(40)+"Ivy　/　Travel","glass island",0,50);
@@ -138,21 +228,22 @@ window.createIvyFilm=({film,icon,logo,symbol,pill,channels,clamp,smooth,spring})
  function bento(t){
    const close=step(t,40.57,.94);
    const tile=(i,x,y,w,h,title,inner)=>{
-     const a=35.84+i*.136,enter=spring((t-a)/1.05);
-     const contract=step(t,39.92+(5-i)*.068,.73);
+     const a=35.84+i*.119,enter=spring((t-a)/1.05);
+     const contract=step(t,39.92+(7-i)*.057,.73);
      const k=(1-contract)*(1+(1-enter)*.45);
      place('tile'+i,800+(x-800)*k,450+(y-450)*k,w,`<div class="tilehead">${title}</div>${inner}`,step(t,a,.3)*(1-contract),(.57+.43*enter)*(1-.9*contract),0,`height:${h}px`,"glass board");
    };
    tile(0,286,208,420,256,"跨应用联动",`<div style="display:grid;grid-template-columns:repeat(3,67px);gap:7px 25px;zoom:.82">${channels.map((ic,j)=>`<div style="transform:translateY(${5*Math.sin(2.3*t+j)}px)">${symbol(ic,39)}</div>`).join("")}</div>`);
    tile(1,800,194,562,228,"主动避开冲突",`<div class="line" style="font-size:47px;letter-spacing:-.05em"><s style="opacity:.48">19:00</s>${icon("Arrow",48)}<b style="color:#146c60">20:00</b></div>`);
-   tile(2,1314,281,420,402,"联动更新行程",`<div style="width:88%"><div class="spread" style="font-size:42px"><b>HND</b><div style="transform:translateX(${9*Math.sin(t*3)}px) rotate(90deg)">${icon('Travel',49)}</div><b>CTS</b></div><div class="rule"></div><div class="line" style="justify-content:center">${check()}Trip updated</div></div>`);
-   tile(3,286,467,420,222,"自动安排提醒",`<div class="line" style="color:#544277;font-size:41px">${icon("Bell",45)}<b>4:30 PM</b></div>`);
-   tile(6,286,710,420,222,"生成购物清单",`<div class="line">${icon("Basket",38)}<strong>3 items</strong> ${pill("$19.70")}</div>`);
+   tile(2,1314,192,420,224,"通勤与出行",`<div class="line">${icon("Pin",39)}<b style="font-size:35px">08:20 出发</b></div>`);
+   tile(7,1314,452,420,252,"会议待办",`<div class="line">${icon("Book",38)}<b>海报预览　15:00</b></div>`);
+   tile(8,1314,711,420,220,"账单去重",`<div class="line">${icon("Check",38)}<b style="font-size:37px">¥36.00</b></div>`);
+   tile(3,286,467,420,222,"主动回查",`<div class="line" style="color:#544277;font-size:41px">${icon("Bell",45)}<b style="font-size:32px">投稿已完成</b></div>`);
+   tile(6,286,710,420,222,"生成购物清单",`<div class="line">${icon("Basket",38)}<strong>3 items</strong> ${pill("¥19.70")}</div>`);
    tile(4,800,708,562,224,"代拟回复",`<div class="answer">八点见可以吗？</div>`);
-   tile(5,1314,663,420,314,"适配新应用",`<div style="font-size:40px;font-weight:bold;letter-spacing:-2px;color:#245044">▲ PEAK</div><div class="minor">概念演示</div>`);
    const arrived=spring((t-35.74)/1.05);
    const bar=step(t,40.38,.51),settle=step(t,41.45,.24);
-   place("menubar",800,24-52*(1-bar),1600,`<b>Finder</b><span>File</span><span>Edit</span><span>View</span><span>Go</span><span>Window</span><span>Help</span><div style="flex:1"></div>${icon("Settings",22)}<svg width="30" height="20" viewBox="0 0 30 20"><rect x="1" y="3" width="24" height="14" rx="4" fill="none" stroke="#252631"/><rect x="3" y="5" width="18" height="10" rx="2" fill="#252631"/><path d="M27 8v4" stroke="#252631" stroke-width="2"/></svg><svg width="25" height="20" viewBox="0 0 25 20"><path d="M2 6Q12 -2 23 6M5 10Q12 4 20 10M8 14Q12 10 17 14M12 17h1" fill="none" stroke="#252631" stroke-width="2.6" stroke-linecap="round"/></svg><span>Fri　4:31 PM</span>`,bar,1,0,"z-index:4","menu");
+   place("menubar",800,24-52*(1-bar),1600,`<b>Finder</b><span>File</span><span>Edit</span><span>View</span><span>Go</span><span>Window</span><span>Help</span><div style="flex:1"></div>${icon("Settings",22)}<svg width="30" height="20" viewBox="0 0 30 20"><rect x="1" y="3" width="24" height="14" rx="4" fill="none" stroke="#252631"/><rect x="3" y="5" width="18" height="10" rx="2" fill="#252631"/><path d="M27 8v4" stroke="#252631" stroke-width="2"/></svg><svg width="25" height="20" viewBox="0 0 25 20"><path d="M2 6Q12 -2 23 6M5 10Q12 4 20 10M8 14Q12 10 17 14M12 17h1" fill="none" stroke="#252631" stroke-width="2.6" stroke-linecap="round"/></svg><span>Fri　9:40 PM</span>`,bar,1,0,"z-index:4","menu");
    const lift=Math.sin(close*Math.PI);
    place("central",800+420*close-102*(1-close)*arrived,450-426*close-88*lift,117,logo(117),step(t,35.74,.28)*(1-settle),(.22+.78*arrived)*(1-close*.79),-12*lift,"z-index:6");
    place("word",875,450,177,`<b style="font-size:104px;letter-spacing:-.08em">Ivy</b>`,step(t,35.8,.33)*(1-step(t,40.32,.36)),.4+.6*arrived,0,"z-index:6");
@@ -168,11 +259,15 @@ window.createIvyFilm=({film,icon,logo,symbol,pill,channels,clamp,smooth,spring})
    frame++;time=t;liquid(t);
    if(t<2.51){
      pop('open',-.14,2.51,800,394,580,`<div class="line" style="justify-content:center;gap:27px">${logo(149)}<b style="font-size:147px;letter-spacing:-.084em">Ivy</b></div>`,"",0,98,.98,"",-9);
-     pop("intro",.3,2.36,800,568,900,'<div style="text-align:center;font-size:49px;font-weight:600">从消息到行动</div>',"",0,48);
+     pop("intro",.3,2.36,800,568,900,'<div style="text-align:center;font-size:49px;font-weight:600">与你一起度过每一天</div>',"",0,48);
    }
-   [trip,deadline,invitation,adapt,schedule,reply,bento].forEach((fn,i)=>{
-     if(t>=cuts[i+1]&&t<(cuts[i+2]||46)+.12)fn(t)
-   });
+   const idx=beats.findLastIndex(a=>t>=a);
+   if(idx>0){
+     const [start,scene,offset]=reels[idx];
+     duration=(beats[idx+1]??85)-start;
+     time=t-start+offset;
+     scene(time);
+   }
    for(let [k,el] of cache)if(el.frame!==frame){el.remove();cache.delete(k)}
  };
 };

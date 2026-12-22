@@ -83,3 +83,12 @@
 .mapping b{margin-left:auto;font-size:25px}
 #film .menu{display:flex;align-items:center;gap:25px;background:#ffffff66;box-shadow:0 1px #3332;height:49px;padding:0 31px;font-size:20px}
 #film .eventbar{position:absolute;display:flex;justify-content:center;align-items:center;gap:15px;border-radius:17px;height:82px;font-size:25px;font-weight:600;white-space:nowrap}
+#film .source-window.dayapp{display:block;background:#fcfcfb;font-size:20px;height:auto}
+#film .dayapp .appbar{display:flex;align-items:center;gap:15px;padding:0 25px;height:65px;border-bottom:1px solid #2222;font-size:20px}
+.dayapp .traffic{margin-right:20px}
+#film .source-window.gallery-ui{width:775px}
+.notes-side{width:242px;text-align:left;padding:30px 20px;background:#f3f1ed;color:#646362;font-size:19px;line-height:2.9}
+.notes-side b{display:block;background:#ffe79a;color:#25242a;padding:17px 12px;line-height:1.4;border-radius:9px;margin:8px 0 12px}
+#film .notes-side small{font-size:16px}
+.filetag{border:1px solid #2222;border-radius:9px;display:inline-flex;align-items:center;gap:13px;background:#f5f5f5;margin-top:22px;padding:12px 18px;font-size:21px}
+.slip{background:white;padding:26px 36px;border-radius:11px;box-shadow:0 15px 48px #30354820;font-size:22px}

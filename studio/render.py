@@ -8,10 +8,11 @@ import sys
 from pathlib import Path
 from multiprocessing import Pool
 from playwright.sync_api import sync_playwright
+from foley import synthesize
 
 ROOT = Path(__file__).resolve().parents[1]
 OUT = Path("dist")
-TMP = Path("runs/last-cut")
+TMP = Path("runs/life-cut")
 TMP.mkdir(parents=True, exist_ok=True)
 OUT.mkdir(exist_ok=True)
 FPS = 30
@@ -43,20 +44,24 @@ def render(segment):
         if segment < 0:
             for i, t in enumerate(
                 [
-                    6.72,
-                    11.82,
-                    15.98,
-                    18.33,
-                    19.8,
-                    21.77,
-                    25.38,
-                    26.7,
-                    28.57,
-                    34.8,
-                    38.8,
-                    41.16,
-                    41.9,
-                    43.76,
+                    4.2,
+                    8.27,
+                    13.51,
+                    16.22,
+                    20.98,
+                    25.44,
+                    28.33,
+                    33.77,
+                    41.31,
+                    45.9,
+                    51.81,
+                    58.6,
+                    64.6,
+                    69.8,
+                    74.6,
+                    79.2,
+                    82.02,
+                    84.4,
                 ]
             ):
                 (TMP / f"proof{i:02}.jpg").write_bytes(frame(t))
@@ -100,10 +105,12 @@ if __name__ == "__main__":
     if "proof" in sys.argv:
         render(-1)
     else:
-        with Pool(int(os.environ.get("IVY_WORKERS", "4"))) as pool:
-            pool.map(render, range(9))
+        effects = synthesize()
+        if "mux" not in sys.argv:
+            with Pool(int(os.environ.get("IVY_WORKERS", "4"))) as pool:
+                pool.map(render, range(17))
         (TMP / "concat.txt").write_text(
-            "".join(f"file 'part{i}.mp4'\n" for i in range(9))
+            "".join(f"file 'part{i}.mp4'\n" for i in range(17))
         )
         sp.run(
             [
@@ -117,12 +124,21 @@ if __name__ == "__main__":
                 "0",
                 "-i",
                 str(TMP / "concat.txt"),
-                "-c",
+                "-i",
+                str(effects),
+                "-map",
+                "0:v:0",
+                "-map",
+                "1:a:0",
+                "-c:v",
                 "copy",
+                "-c:a",
+                "aac",
+                "-b:a",
+                "192k",
                 "-movflags",
                 "+faststart",
-                "-an",
-                str(OUT / "Ivy-45s.mp4"),
+                str(OUT / "Ivy-85s.mp4"),
             ],
             check=True,
         )

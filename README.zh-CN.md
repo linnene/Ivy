@@ -2,15 +2,17 @@
 
 朋友约七点吃饭，攀岩课七点半才结束。Ivy 留出半小时赶路，建议八点见。家庭采购清单与对外回复会先交给用户审核。
 
-[观看 45 秒演示](https://github.com/linnene/Ivy/raw/main/assets/Ivy-45s.mp4) · [English](README.md)
+[观看 85 秒演示](https://github.com/linnene/Ivy/raw/main/assets/Ivy-85s.mp4) · [English](README.md)
 
 ![个人工作台](assets/preview.jpg)
 
 ## 打开界面
 
-下载并解压仓库，打开 web/index.html。点击 Watch 45s 查看功能短片。短片全程静音。微信、QQ 和邮件的模拟桌面窗口展示原始信息，带 Ivy 标识的玻璃面板展示处理结果。Today 可以撤销日程改动，Review 可以编辑回复、审核购物清单，Sources 可以开关样例来源。
+下载并解压仓库，打开 web/index.html。点击 Watch 85s 查看功能短片。短片配有轻量动作音效，无旁白和背景音乐，点击 Mute 可静音。微信、QQ 和邮件的模拟桌面窗口展示原始信息，带 Ivy 标识的玻璃面板展示处理结果。Today 可以撤销日程改动，Review 可以编辑回复、审核购物清单，Sources 可以开关样例来源。
 
 在 Today 中打开 Dinner with Mia 的 Details，调整路程时长，再点 Review reply，查看更新后的建议和草稿。Peak 是虚构的预约应用。自动识别陌生界面属于概念演示，页面用样例预约和选定的路程时长计算建议。
+
+在 Daybook 里可切换通勤路况、完成会议待办、检查重复账单，并模拟摄影社投稿回执。提交成功后，Reminders 中对应的提醒会自动消失。这些操作只影响浏览器中的演示数据。
 
 ## 运行程序
 
