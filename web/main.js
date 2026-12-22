@@ -49,8 +49,8 @@ function play(){if(at>=85)at=0;playing=true;fx.currentTime=at;fx.play().catch(()
 function pause(){fx.pause();playing=false;cancelAnimationFrame(raf);$("#toggle").textContent="Play"}
 $("#seek").oninput=e=>{pause();at=+e.target.value;fx.currentTime=at;paint(at)};
 $("#toggle").onclick=()=>playing?pause():play();
-function movie(record=false){desk.hidden=true;film.hidden=false;controls.hidden=record;at=0;if(!record)play()}
-function back(){pause();film.hidden=true;desk.hidden=false;controls.hidden=true;$("#wall").style.transform="scale(1.08)"}
+function movie(record=false){$("#mac").hidden=true;desk.hidden=true;film.hidden=false;controls.hidden=record;at=0;if(!record)play()}
+function back(){pause();$("#mac").hidden=false;film.hidden=true;desk.hidden=false;controls.hidden=true;$("#wall").style.transform="scale(1.08)"}
 $("#exit").onclick=back;
 
 document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!film.hidden)back()});

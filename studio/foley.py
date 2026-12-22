@@ -1,6 +1,7 @@
 """Original short effects keyed to the 85-second film. No audio samples required."""
 
 from pathlib import Path
+from score import soundtrack
 import subprocess as sp
 
 import numpy as np
@@ -11,7 +12,7 @@ RATE = 48000
 END = 85
 ROOT = Path(__file__).resolve().parents[1]
 OUT = Path("runs/life-cut")
-ASSET = ROOT / "assets/Ivy-fx.mp3"
+ASSET = ROOT / "assets/Ivy-mix.mp3"
 
 
 def synthesize():
@@ -123,7 +124,8 @@ def synthesize():
     audio *= 0.69 / np.max(np.abs(audio))
     OUT.mkdir(exist_ok=True, parents=True)
     ASSET.parent.mkdir(exist_ok=True, parents=True)
-    path = OUT / "effects.wav"
+    audio = soundtrack(audio)
+    path = OUT / "soundtrack.wav"
     wavfile.write(path, RATE, np.round(audio * 32767).astype(np.int16))
     sp.run(
         [

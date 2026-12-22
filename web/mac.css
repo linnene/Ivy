@@ -1,0 +1,90 @@
+/* Desktop preview. The film itself has its own isolated stage. */
+#mac{position:fixed;inset:0;overflow:hidden;color:#1c1d23;font:14px -apple-system,BlinkMacSystemFont,"Helvetica Neue",Arial,"PingFang SC",sans-serif;user-select:none}
+#mac button{color:inherit}
+#mac button:hover{filter:brightness(.97)}
+#land{width:100%;height:100%;position:absolute;inset:0}
+#bar,#dock,.toast,.popmenu{background:#fdfcff94;border:1px solid #ffffff84;box-shadow:0 12px 32px #14102a20,0 1px 6px #3331,inset 0 1px 0 #ffffff8a;backdrop-filter:saturate(165%) blur(27px)}
+#bar{position:absolute;z-index:4000;inset:0 0 auto;height:33px;display:flex;align-items:center;gap:2px;padding:0 13px;background:#ffffff57;border:0;box-shadow:0 1px #0001}
+#bar button{display:flex;gap:6px;align-items:center;padding:5px 9px;border-radius:7px;font-size:14px}
+#bar button:hover,.popmenu button:hover{background:#ffffff75}
+#bar .spacer{flex:1}
+#bar .watch{background:#12131be3;color:white;font-size:12px;border-radius:18px;padding:4px 11px;margin-right:9px}
+#dock{position:absolute;bottom:10px;left:50%;transform:translateX(-50%);border-radius:25px;display:flex;gap:6px;align-items:center;padding:9px 10px 13px;z-index:3900;background:#eff7ff4f}
+#dock button{position:relative;color:white;transition:transform .22s cubic-bezier(.22,.85,.27,1.5);padding:0 2px}
+#dock button:hover{transform:translateY(-8px) scale(1.15)}
+#dock button.on:after{content:"";position:absolute;width:4px;height:4px;bottom:-9px;left:calc(50% - 2px);border-radius:50%;background:#1b1d38}
+#dock button:hover:before{content:attr(aria-label);position:absolute;white-space:nowrap;font-size:12px;bottom:120%;left:50%;transform:translateX(-50%);color:#202126;background:#ffffffde;padding:5px 9px;border-radius:7px;box-shadow:0 2px 8px #13132220}
+.dico{display:grid;place-items:center;position:relative;width:min(5.9vw,57px);aspect-ratio:1;overflow:hidden;border-radius:24%;box-shadow:0 3px 5px #1b174a32,inset 0 2px 2px #ffffff95,inset 0 -2px 2px #152c411c}
+.dico svg{width:73%;height:73%}
+.dico.calendar{background:white;line-height:1;color:#202126;font-weight:400;font-size:min(3vw,32px);padding-top:25%}
+.dico.calendar:before{content:"FRI";position:absolute;top:8%;color:#f34437;font-weight:700;font-size:min(1.3vw,12px)}
+#dock .cut{height:45px;width:1px;background:#21203148;margin:0 3px}
+.mwin{position:absolute;display:flex;flex-direction:column;background:#fff;overflow:hidden;box-shadow:0 24px 70px -13px #11152b66,0 4px 15px #11132226,0 0 0 1px #191b3d29;border-radius:16px;animation:riseMac .31s cubic-bezier(.2,.86,.27,1.05)}
+@keyframes riseMac{from{opacity:0;transform:translateY(16px) scale(.965)}}
+.mwin.sleep{filter:saturate(.81);box-shadow:0 16px 50px -19px #15142366,0 0 0 1px #15142326}
+.grip{height:44px;display:flex;align-items:center;justify-content:center;position:relative;flex:none;background:linear-gradient(#fcfcfd,#f2f2f4);border-bottom:1px solid #0001;font-weight:600;color:#45474c;cursor:grab;touch-action:none}
+.lights{position:absolute;left:15px;display:flex;gap:8px}
+.lights button{height:13px;width:13px;border-radius:50%;background:#ff5d56;border:1px solid #2526301c;padding:0;font-size:10px;line-height:10px}
+.lights button:nth-child(2){background:#ffbd39}.lights button:nth-child(3){background:#2fc842}
+.lights:hover button:before{content:attr(data-glyph);color:#1119}
+.mbody{flex:1;overflow:auto;min-height:0;user-select:text}
+#desk{display:none;z-index:4500;background:#17163226;backdrop-filter:blur(6px)}
+#desk.raised{display:grid}
+#desk .app{background:linear-gradient(130deg,#fff9,#ffffffc4)}
+#desk .brand{margin-bottom:19px}
+#hideIvy{position:fixed;top:9px;right:13px;background:#fffe;font-size:13px;display:flex;gap:6px;align-items:center;border-radius:24px;padding:7px 12px;z-index:4700}
+.toast{position:absolute;top:49px;right:17px;width:333px;border-radius:23px;padding:16px 17px 15px;animation:riseMac .4s;z-index:3000;background:#f9fbffbc}
+.toast .line{gap:9px;font-size:13px}.toast small{font-size:12px}
+.toast h3{font-size:19px;margin:15px 0 7px;letter-spacing:-.02em}
+.toast p{font-size:14px;line-height:1.6;color:#43434c}
+.toast .x{margin-left:auto;background:#0001;border-radius:50%;padding:3px}
+.toast .acts{display:flex;gap:8px;margin-top:14px}
+#mac .act,.popmenu button{padding:9px 14px;border-radius:12px;font-weight:500}
+#mac .act{background:#ebeef4}
+#mac .act.primary{color:white;background:#20232b}
+#mac .toast .act{flex:auto;font-size:13px;padding:9px 4px;border-radius:15px}
+.popmenu{position:absolute;top:37px;right:15px;border-radius:16px;z-index:4200;width:246px;padding:7px;background:#fffD}
+.popmenu button{display:flex;align-items:center;gap:12px;width:100%;text-align:left}
+#mac .popmenu button:hover{background:#1478ec;color:#fff}
+.mchat{display:grid;grid-template-columns:55px 203px 1fr;height:100%;min-height:310px}
+.rail{background:#292b2e;display:flex;align-items:center;flex-direction:column;padding-top:15px;gap:21px;color:#aaa}
+.rail button{padding:4px}.mchat .people{background:#eaeaea;border-right:1px solid #dadada;overflow:auto}
+.people input{margin:13px 7%;width:86%;border:0;border-radius:6px;background:#dadadd;font-size:14px;padding:7px 10px}
+.people button{display:flex;align-items:center;gap:10px;width:100%;text-align:left;padding:14px 12px;min-width:0}
+.people button:hover{background:#0001}.people button.pickedThread{background:#cfcfd0}
+.people span{min-width:0;flex:1}.people small{display:block;white-space:nowrap;text-overflow:ellipsis;overflow:hidden;font-size:12px;margin-top:6px;color:#64666b}
+.thread{display:grid;grid-template-rows:57px 1fr 113px;min-height:0;min-width:0;background:#f4f4f4}
+.thread .who{padding:0 20px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid #2221;font-weight:500;font-size:18px}
+.thread .history{overflow:auto;padding:9px 18px}.thread .stamp{font-size:12px}
+.thread .chat-text{font-size:16px;overflow-wrap:anywhere}.thread .native-line{margin:14px 0}
+.thread .composer{display:flex;flex-direction:column;background:white;padding:9px 16px;border-top:1px solid #ddd;gap:5px}
+.composer textarea{font-size:15px;padding:4px;flex:1;resize:none;border:none;margin:0;min-height:0}
+.composer .spread{font-size:12px;color:#767981}.composer button{padding:6px 12px;border-radius:7px;background:#ebf4ec!important;color:#168644!important}
+.mchat.qq-ui .rail{background:#e8eefa;color:#63687a}.mchat.qq-ui .people{background:#f4f7fa}.qq-ui .pickedThread{background:#0099ff!important;color:white!important}.qq-ui .pickedThread small{color:#fff}.qq-ui .thread{background:white}
+.msplit{display:grid;grid-template-columns:218px 1fr;height:100%}.msplit .people{background:#f2f3f6;padding:10px}
+.msplit .people button{border-radius:8px}.msplit .pickedThread{background:#197ef0!important;color:white!important}.msplit .pickedThread small{color:#eff5ff}
+.mpage{padding:33px;overflow:auto;font-size:16px}.mpage h2{font-size:27px;margin:16px 0 22px}.mpage small{font-size:14px}
+.mpage p{line-height:1.8;margin:16px 0}.mpage .spread{flex-wrap:wrap}
+.mpage .entry{padding:14px 0}.mpage .act{font-size:13px}
+.mpage .paper{padding:19px;background:#ffefbc60;border:1px solid #e9c85170;border-radius:12px}
+.mpage .flighttime b{font-size:23px}
+.mpage .event{display:flex;align-items:center;gap:16px;border-bottom:1px solid #17162318;padding:16px 0}
+.event strong{width:70px}.event span{background:#edecff;padding:15px 18px;border-radius:9px;flex:1;border-left:4px solid #7777d3}
+#mac .peakcard{display:flex;justify-content:center;align-items:center;min-height:100%;background:#fafaf7}
+.peakcard .pass{margin:18px;flex:1}.peakcard h2{font-size:30px}.peakcard h3{font-size:25px}
+@media(max-width:900px){.toast{top:41px;width:min(330px,90vw)}.toast h3{font-size:16px;margin:8px 0 4px}.toast p{font-size:13px}.toast .acts{margin-top:9px}.toast{padding:11px 13px}.mwin{border-radius:11px}.mpage{padding:16px}.mchat{grid-template-columns:43px 142px 1fr}.people button{padding:10px 6px}.people span{font-size:13px}.people .portrait{width:27px}.thread .chat-text{font-size:14px}#bar button{padding:4px 5px;font-size:12px}#bar{padding:0 6px}#bar .wide{display:none}}
+@media(max-width:620px){#bar .narrow{display:none}.mchat{grid-template-columns:86px 1fr}.rail,.people input,.people small{display:none}.people button{flex-direction:column;gap:3px}.thread .history{padding:5px 7px}.thread .native-line{gap:5px}.thread .portrait{width:22px;height:24px}.thread .chat-text{padding:7px}.msplit{grid-template-columns:1fr;display:flex;flex-direction:column}.msplit .people{display:flex;padding:4px}.msplit .people button{justify-content:center;text-align:center}.mpage{font-size:14px}.mpage h2{font-size:21px}.peakcard .peakposter{max-width:26vw}.peakcard .pass{gap:14px}.passinfo{font-size:15px}#dock{gap:3px}#dock .dico{width:7.75vw}#dock button{padding:0}.mwin .grip{height:33px}.toast{width:calc(100% - 24px);right:12px}.thread{grid-template-rows:40px 1fr 90px}.thread .composer{padding:4px}.composer .spread{gap:1px}#mac .act{padding:6px 8px}.mwin .mpage .event{gap:4px}.event span{padding:11px}.event strong{width:48px}.mpage .airline{padding:6px}.airline strong{font-size:19px}.mpage .flightline{width:45px}.mpage .flighttime{font-size:14px}.mpage .flighttime b{font-size:17px}}
+body:has(#desk[hidden]) #hideIvy{display:none}
+#mac .people [hidden]{display:none!important}
+@media(max-height:650px){#dock{bottom:4px;padding:5px 9px 10px}#dock .dico{width:min(6vw,40px)}}
+#mac .mchat .native-line:last-child .chat-text{font-size:17px}
+@media(max-width:620px) and (min-height:650px){
+ #mac:has(.toast) .mwin:not(.sleep){top:217px!important;height:calc(100dvh - 287px)!important}
+ #mac .mchat .native-line:last-child .chat-text{font-size:16px}
+ #mac .thread .native-line{margin:9px 0}
+ #mac .thread .chat-text{font-size:13px}
+ #mac .thread{grid-template-rows:35px 1fr 80px}
+ #mac .thread .stamp{font-size:11px}
+ #mac .people button{padding:6px}
+ #mac .people span{font-size:12px}
+}

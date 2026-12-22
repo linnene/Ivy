@@ -92,6 +92,6 @@ window.ivyDesktop=({icon})=>{
     <div class="scan" style="top:${75+scan*350}px;opacity:${Math.sin(scan*Math.PI)}"></div>
    </div>`;
  }
- return {chat,mail,peak};
+ return {chat,mail,peak,avatar};
 
 };

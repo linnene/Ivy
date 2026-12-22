@@ -89,8 +89,7 @@ function detail(i){
  else body2+=button("Sources","Manage access","Settings");
  dialog.innerHTML=body2;dialog.showModal();
 }
-desk.onclick=e=>{
- const key=e.target.closest("[data-action]")?.dataset.action;if(!key)return;
+function action(key){
  let i=Number(key.match(/\d+$/)?.[0]);
  if(key==="traffic")minutes=minutes===40?25:40;
  if(key==="work")done=!done;
@@ -119,5 +118,8 @@ desk.onclick=e=>{
  if(key.startsWith("reject"))status[i]="Dismissed";
  if(key.startsWith("restore"))delete status[i];
  draw()
-};draw();
+}
+desk.onclick=e=>{const k=e.target.closest("[data-action]")?.dataset.action;if(k)action(k)};
+window.ivyDesk={action,state:()=>({minutes,submitted,done,page,disabled,status,travel,draft,auto,at:suggestion(),received:received(),count})};
+draw();
 })();

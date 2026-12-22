@@ -4,12 +4,14 @@
 
 [Watch the 85-second film](https://github.com/linnene/Ivy/raw/main/assets/Ivy-85s.mp4) · [中文说明](README.zh-CN.md) · [How the agent works](#how-it-works)
 
-![Ivy showing a scheduling conflict, flight update, photo deadline and two items for review](assets/preview.jpg)
+![Desktop simulation showing a dinner invitation and a scheduling suggestion](assets/preview.jpg)
 
 ## Try it in a minute
 
-Download this repository, then open [web/index.html](web/index.html) in a browser. No build, network connection or account sign-in is needed. Select **Watch 85s** for the feature tour, or explore the sample day yourself. The film uses subtle action sounds without narration or music. Choose Mute for a silent presentation. Peak is a fictional booking app. Automatic screen interpretation is a concept preview. The browser uses a sample booking and a selectable travel buffer. In **Today → Dinner with Mia → Details**, change the travel time to see the proposal and unsaved reply recalculate. Saving a draft sends nothing. Fictional WeChat, QQ and Mail windows show the incoming messages, while Ivy's glass panels show the resulting actions.
+Download this repository, then open [web/index.html](web/index.html) in a browser. No build, network connection or account sign-in is needed. Select **Watch 85s** for the feature tour, or explore the sample day yourself. The film combines an original instrumental score and action sounds without narration. Choose Mute for a silent presentation. Peak is a fictional booking app. Automatic screen interpretation is a concept preview. The browser uses a sample booking and a selectable travel buffer. Select Ivy in the Dock to open the workspace. In **Today → Dinner with Mia → Details**, change the travel time to see the proposal and unsaved reply recalculate. Saving a draft sends nothing. Fictional WeChat, QQ and Mail windows show the incoming messages, while Ivy's glass panels show the resulting actions.
 
+- On the desktop, drag title bars, switch apps in the Dock, and use the red, yellow and green controls to close, minimize and zoom. The leaf menu opens Ivy. **Demo → Reset desktop** resets sample state.
+- In the WeChat preview, choose **填入回复草稿** to edit the proposed reply. Try the family conversation to see a grocery list instead. In QQ simulate a submission receipt to clear the reminder.
 - Open **Daybook** to simulate traffic, mark a meeting task as done, compare a receipt to a payment or simulate a successful photo submission. The submission clears the matching reminder. These examples use local browser data only.
 - Open **Flight to Sapporo** and undo the change.
 - Disable WeChat in **Sources** to see which records depend on it.
@@ -103,6 +105,6 @@ python studio/demo.py
 python studio/render.py
 ```
 
-Set `IVY_BROWSER` to a Chromium executable if needed. Set `IVY_WORKERS` to control parallelism. The renderer samples the browser at 30 frames per second for 85 seconds. Use a CJK font such as Noto Sans CJK SC for the chapter headings. The renderer generates original effects with NumPy and SciPy and exports an MP4 with stereo AAC. The desktop windows use original HTML, CSS and fictional messages. To draw study charts, install Matplotlib and NumPy and run `python studio/charts.py runs/example`.
+Set `IVY_BROWSER` to a Chromium executable if needed. Set `IVY_WORKERS` to control parallelism. The renderer samples the browser at 30 frames per second for 85 seconds. Use a CJK font such as Noto Sans CJK SC for the chapter headings. The renderer generates the instrumental score and original effects with NumPy and SciPy and exports an MP4 with stereo AAC. The desktop windows use original HTML, CSS and fictional messages. To draw study charts, install Matplotlib and NumPy and run `python studio/charts.py runs/example`.
 
 All marks belong to their respective owners. Ivy is an independent prototype.

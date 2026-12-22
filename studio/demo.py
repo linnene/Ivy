@@ -21,13 +21,17 @@ html = html.replace(
     '<link rel="stylesheet" href="sources.css">',
     "<style>" + (web / "sources.css").read_text() + "</style>",
 )
-for name in ["sources", "film", "main", "desk"]:
+html = html.replace(
+    '<link rel="stylesheet" href="mac.css">',
+    "<style>" + (web / "mac.css").read_text() + "</style>",
+)
+for name in ["sources", "film", "main", "desk", "mac"]:
     html = html.replace(
         f'<script src="{name}.js"></script>',
         "<script>" + (web / f"{name}.js").read_text() + "</script>",
     )
-audio = base64.b64encode((root / "assets/Ivy-fx.mp3").read_bytes()).decode()
-html = html.replace("../assets/Ivy-fx.mp3", "data:audio/mpeg;base64," + audio)
+audio = base64.b64encode((root / "assets/Ivy-mix.mp3").read_bytes()).decode()
+html = html.replace("../assets/Ivy-mix.mp3", "data:audio/mpeg;base64," + audio)
 file = out / "Ivy.html"
 file.write_text(html)
 with sync_playwright() as p:
@@ -44,7 +48,60 @@ with sync_playwright() as p:
     def shot(name):
         page.screenshot(path=str(out / (name + ".jpg")), type="jpeg", quality=93)
 
+    def desktop(key):
+        page.locator(f'[data-m="{key}"]:visible').first.click()
+
+    def dock(name):
+        page.locator(f'#dock [data-m="app:{name}"]').click()
+
+    page.wait_for_selector("#mac .toast")
+    page.wait_for_timeout(430)
     shot("preview")
+    grip = page.locator(".grip").first.bounding_box()
+    page.mouse.move(grip["x"] + 180, grip["y"] + 15)
+    page.mouse.down()
+    page.mouse.move(grip["x"] + 210, grip["y"] + 30)
+    page.mouse.up()
+    assert page.locator(".grip").first.bounding_box()["x"] > grip["x"] + 20
+    desktop("app:Calendar")
+    desktop("detail:0")
+    click("ride45")
+    click("close")
+    page.click("#hideIvy")
+    assert "20:15" in page.inner_text(".toast")
+    dock("WeChat")
+    desktop("fill")
+    assert "20:15" in page.input_value(".mwin:not(.sleep) textarea")
+    desktop("save")
+    assert "未发送" in page.inner_text(".toast")
+    desktop("thread:1")
+    desktop("detail:3")
+    click("close")
+    page.click("#hideIvy")
+    dock("Mail")
+    desktop("mail:1")
+    desktop("mail:0")
+    dock("Maps")
+    desktop("traffic")
+    assert "08:35" in page.inner_text(".toast")
+    dock("Notes")
+    desktop("work")
+    dock("Peak")
+    dock("QQ")
+    desktop("submit")
+    assert "取消" in page.inner_text(".toast")
+    page.locator(".mwin:not(.sleep) [data-m=min]").click()
+    dock("QQ")
+    page.locator(".mwin:not(.sleep) [data-m=zoom]").click()
+    page.locator(".mwin:not(.sleep) [data-m=close]").click()
+    desktop("menu:Demo")
+    desktop("reset")
+    page.set_viewport_size({"width": 390, "height": 844})
+    page.wait_for_timeout(400)
+    shot("mobile")
+    page.set_viewport_size({"width": 1400, "height": 920})
+    dock("Ivy")
+    shot("workspace")
     click("Daybook")
     shot("daybook")
     click("traffic")
@@ -121,7 +178,7 @@ with sync_playwright() as p:
         (84.70, ".menu"),
     ]:
         page.evaluate("t=>paint(t)", second)
-        assert page.locator(selector).count() == 1
+        assert page.locator("#film " + selector).count() == 1, (second, selector)
         assert page.locator(".source-window .glass").count() == 0
         assert page.locator("#sound,audio").count() == 2
     for t, phrase in [
@@ -140,6 +197,11 @@ with sync_playwright() as p:
     assert page.eval_on_selector("#fx", "e=>e.paused")
     page.click("#exit")
     assert page.locator("main").is_visible()
+    page.click("#hideIvy")
+    desktop("film")
+    page.wait_for_function("document.querySelector('#fx').currentTime > .05")
+    page.click("#exit")
+    assert page.locator("#mac").is_visible() and not page.locator("#desk").is_visible()
     assert not errors, errors
     print("browser demo passed")
     browser.close()
