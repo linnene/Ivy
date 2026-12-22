@@ -1,4 +1,17 @@
 *{box-sizing:border-box}
+#film .headline{font-family:-apple-system,"PingFang SC","Noto Sans CJK SC",sans-serif;font-size:99px;letter-spacing:-.044em;font-weight:700;line-height:1.23;color:#13141c;text-shadow:0 2px 25px #fff7}
+#film .hint{font-size:34px;font-weight:500;line-height:1.6;color:#424251;letter-spacing:.01em;margin-top:8px}
+#film .minor{font-size:25px;color:#46475a;font-weight:500}
+#film .quote{font-size:42px;line-height:1.26;font-weight:550;letter-spacing:-.04em;margin-top:22px}
+#film .highlight{background:linear-gradient(100deg,#cfcaff,#ffffffbf) no-repeat left center;color:var(--ink);border-radius:10px;padding:0 6px}
+#film .badge{display:grid;place-items:center;width:37px;height:37px;border-radius:50%;color:white;background:var(--ink);flex:none}
+#film .slot{position:absolute;left:95px;right:0;border-radius:20px;color:white;background:var(--ink);height:72px;padding:0 24px;display:flex;justify-content:space-between;align-items:center;font-size:26px;box-shadow:0 13px 28px -12px #39306b8c}
+#film .ghost{border:2px dashed #53506f50;background:#ffffff23;top:87px;color:#53506f8c;box-shadow:none;text-decoration:line-through;justify-content:end}
+#film .chip,#film .answer{padding:14px 22px;background:#ffffffb8;border-radius:30px}
+#film .metric{font-size:62px;letter-spacing:-.055em;font-weight:650;margin:8px 0}
+#film .board{display:flex;align-items:center;justify-content:center;flex-direction:column;gap:29px;background:linear-gradient(130deg,#ffffffdb,#ffffff7a);border-radius:42px}
+#film .tilehead{font-size:37px;font-weight:650;letter-spacing:-.035em}
+#film .answer{border-radius:26px 26px 26px 7px;font-size:26px;letter-spacing:-.035em;color:white;background:#3e4665}
 :root{color:#191a20;font-family:-apple-system,BlinkMacSystemFont,"Helvetica Neue","Liberation Sans",Arial,sans-serif;-webkit-font-smoothing:antialiased}
 body{margin:0;background:#e3e3ec;overflow:hidden}
 #world,#wall,#film,#desk{position:fixed;inset:0}

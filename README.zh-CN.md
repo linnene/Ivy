@@ -8,7 +8,7 @@
 
 ## 打开界面
 
-下载并解压仓库，打开 web/index.html。点击 Watch 45s 查看无声短片。Today 可以撤销日程改动，Review 可以编辑回复、审核购物清单，Sources 可以开关样例来源。
+下载并解压仓库，打开 web/index.html。点击 Watch 45s 查看功能短片。片中只有与动作同步的界面音效，可用 SFX 开关静音。Today 可以撤销日程改动，Review 可以编辑回复、审核购物清单，Sources 可以开关样例来源。
 
 ## 运行程序
 

@@ -16,7 +16,7 @@ html = (
         "<style>" + (web / "style.css").read_text() + "</style>",
     )
 )
-for name in ["main", "desk"]:
+for name in ["film", "sound", "main", "desk"]:
     html = html.replace(
         f'<script src="{name}.js"></script>',
         "<script>" + (web / f"{name}.js").read_text() + "</script>",

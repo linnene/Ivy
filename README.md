@@ -8,7 +8,7 @@
 
 ## Try it in a minute
 
-Download this repository, then open [web/index.html](web/index.html) in a browser. No build, network connection or account sign-in is needed. Select **Watch 45s** for the silent film, or explore the sample day yourself.
+Download this repository, then open [web/index.html](web/index.html) in a browser. No build, network connection or account sign-in is needed. Select **Watch 45s** for the feature tour, or explore the sample day yourself. Toggle **SFX** to mute or restore the interface sounds.
 
 - Open **Dinner with Mia** and undo the change.
 - Disable WeChat in **Sources** to see which records depend on it.
@@ -101,6 +101,6 @@ python studio/demo.py
 python studio/render.py
 ```
 
-Set `IVY_BROWSER` to a Chromium executable if needed. Set `IVY_WORKERS` to control parallelism. The renderer samples the browser at 30 frames per second for 45 seconds. The film contains no audio track. To draw study charts, install Matplotlib and NumPy and run `python studio/charts.py runs/example`.
+Set `IVY_BROWSER` to a Chromium executable if needed. Set `IVY_WORKERS` to control parallelism. The renderer samples the browser at 30 frames per second for 45 seconds. Use a CJK font such as Noto Sans CJK SC for the chapter headings. The browser and the MP4 share the same synthesized stereo cues, with no music or voice-over. To draw study charts, install Matplotlib and NumPy and run `python studio/charts.py runs/example`.
 
 All marks belong to their respective owners. Ivy is an independent prototype.
