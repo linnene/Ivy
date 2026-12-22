@@ -1,0 +1,106 @@
+# Ivy
+
+**A personal agent for everyday plans.** A friend moves dinner to seven. Ivy checks the calendar, adjusts the event and updates the reminder to leave. If the new time clashes with another plan, the change waits for review.
+
+[Watch the 45-second film](https://github.com/linnene/Ivy/raw/main/assets/Ivy-45s.mp4) · [中文说明](README.zh-CN.md) · [How the agent works](#how-it-works)
+
+![Ivy showing a dinner change, flight update, photo deadline and two items for review](assets/preview.jpg)
+
+## Try it in a minute
+
+Download this repository, then open [web/index.html](web/index.html) in a browser. No build, network connection or account sign-in is needed. Select **Watch 45s** for the silent film, or explore the sample day yourself.
+
+- Open **Dinner with Mia** and undo the change.
+- Disable WeChat in **Sources** to see which records depend on it.
+- Go to **Review**, edit the reply and save the draft. Approving the shopping list records a local decision only.
+
+The web app is a self-contained simulation. The Python agent runs separately. Both use fictional data. The named apps illustrate sources that a future connector could support. This repository does not access live accounts, send messages, charge a card or modify a system calendar.
+
+## Run the agent
+
+From the repository root with Python 3.10 or newer, run
+
+```sh
+python -m ivy
+python -m unittest discover -s tests -v
+```
+
+The default run uses the standard library and deterministic rules. It prints the proposed action, executed tools and resulting local state. The tests cover changes of plan, conflicting events, unfamiliar fields, revoked access, deduplication and approvals.
+
+### A persistent sandbox
+
+Create a fresh folder called `sandbox` and put this example in `sandbox/inbox.json`.
+
+```json
+{
+  "grants": ["WeChat"],
+  "auto_move": true,
+  "calendar": {"Dinner": {"start": "2027-05-14T18:00", "minutes": 60}},
+  "events": [
+    {"id":"dinner-1","source":"WeChat","record":{"message":"聚餐改到19:00。"},
+     "date":"2027-05-14","target":"Dinner","trusted":true,"lead":30}
+  ]
+}
+```
+
+```sh
+python -m ivy --inbox sandbox
+python -m ivy --inbox sandbox --watch
+```
+
+The first command writes a SQLite ledger next to the inbox. Watch mode polls every ten seconds until interrupted. Add events with unique IDs to simulate incoming notifications. Calendar initialization happens once per ledger. Use a fresh directory for a clean session. Use only trusted synthetic envelopes. The connector supplies the date, event association and trust flags. Processing uses local wall time, explicit 24-hour clock values and same-day events. Console output and the ledger may contain message text. Keep them private.
+
+## How it works
+
+```mermaid
+flowchart LR
+    A[Approved events] --> B[Field selection]
+    B --> C[Intent router]
+    C --> D{Policy and calendar}
+    D -->|Trusted and free| E[Local calendar]
+    E --> F[Reminder and recheck]
+    D -->|Draft or conflict| G[Review queue]
+    F --> H[(SQLite)]
+    G --> H
+    H -->|Due| D
+```
+
+| Module | Responsibility |
+| --- | --- |
+| [Core](ivy/core.py) | Source checks, adaptive field selection, eleven tools and action policies |
+| [Runtime](ivy/__main__.py) | Inbox, persistent local state and one-shot reminders |
+| [Model](ivy/model.py) | Optional letter-constrained routing with Qwen and LoRA |
+| [Study](ivy/study.py) | Synthetic datasets, corrected trajectories, training and paired evaluation |
+| [Web](web/) | Local interactive UI and a deterministic motion timeline |
+| [Studio](studio/) | Browser capture, video rendering and study charts |
+
+The adapter matches known body fields, then looks for one uniquely actionable text field. It caches the mapping per source and schema. The router selects a workflow. Code validates exact times, event existence, trust and conflicts. Payment and sending tools are intentionally absent. A model choice can never issue an external action.
+
+## Model study
+
+Use a separate Python environment with a BF16-capable CUDA device and a local copy of [Qwen3-0.6B](https://huggingface.co/Qwen/Qwen3-0.6B). Model weights and generated datasets are not included. Set the paths to match your environment.
+
+```sh
+python -m pip install -r requirements.txt
+python -m ivy.study /path/to/Qwen3-0.6B runs/example
+python -m ivy.study /path/to/Qwen3-0.6B runs/example --replay 4
+python -m ivy --model /path/to/Qwen3-0.6B --adapter runs/example/adapter
+```
+
+The study uses 240 training examples, 48 validation examples and 324 held-out synthetic examples. It scores the selected route and exact tool trace separately from the final answer and state. The optional model chooses **one of five workflows**. Each workflow uses deterministic tools. The study bypasses the runtime's additional time-phrase override to isolate routing performance.
+
+In one run, the base model chose *ignore* on every example (27/324 correct). LoRA reached 320/324 on both measures. A simple keyword router also matched all 324 intent labels. The templates are narrow and overlap in phrasing across splits. These figures do not establish an advantage over rules or accuracy on private conversations.
+
+## Rebuild the film
+
+Install Playwright for Python, its Chromium browser, and FFmpeg with libx264. From the project root run
+
+```sh
+python -m playwright install chromium
+python studio/demo.py
+python studio/render.py
+```
+
+Set `IVY_BROWSER` to a Chromium executable if needed. Set `IVY_WORKERS` to control parallelism. The renderer samples the browser at 30 frames per second for 45 seconds. The film contains no audio track. To draw study charts, install Matplotlib and NumPy and run `python studio/charts.py runs/example`.
+
+All marks belong to their respective owners. Ivy is an independent prototype.
