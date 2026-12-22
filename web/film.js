@@ -87,55 +87,62 @@ window.createIvyFilm=({film,icon,logo,symbol,pill,channels,clamp,smooth,spring})
    })
    pop("linked",4.76,6.48,800,797,360,check()+"6 sources connected","glass island",0,35)
  }
+ const {chat,mail}=window.ivyDesktop({icon});
+ const header=(title,done=false)=>`<div class="ivy-head">${logo(42)}Ivy <span> /　${title}</span>${done?check():""}</div>`;
+ function source(kind,a,b,dock){
+   const p=step(time,dock,.72),arrival=step(time,a+.48,.24),glow=step(time,a+.80,.34);
+   const app=kind==="mail"?mail(step(time,a+.37,.9),glow):chat(kind,arrival,glow);
+   pop("source"+kind,a,b,800-348*p,507+17*p,830,app,"",0,115,1.145-.175*p);
+ }
+ function transfer(label,ic,start,x,y,endX,endY){
+   const u=step(time,start,.64);
+   if(u>0&&u<1)place("data",mix(x,endX,u),mix(y,endY,u)-111*Math.sin(Math.PI*u),172,pill(label,ic,true),Math.sin(u*Math.PI),1.1,0,"z-index:8");
+ }
  function dinner(t){
    heading(2,"自动调整日程","改约时，出发提醒也一起变");
-   let slide=step(t,8.42,.69),move=spring((t-9.38)/1.42),reveal=step(t,9.44,.44);
-   pop('chat',7.11,13.18,800-386*slide,469-36*slide,630,name("WeChat","WeChat　·　Mia")+`<div class="quote">Dinner at ${emphasis('7 PM',7.89)} instead?</div>`,"glass box",30,127,1.22-.25*slide);
-   pop("calendar",8.48,13.29,1128,496,655,`<div class="spread">${name('Calendar','Friday, May 14')}${reveal>.55?check():''}</div><div style="position:relative;height:303px;margin-top:46px">${[5,6,7,8].map(h=>`<div class="line" style="height:83px"><div class="minor" style="width:77px">${h} PM</div><div style="flex:1;background:#1d23442b;height:1px"></div></div>`).join("")}<div class="slot ghost" style="opacity:${reveal}">6:00 PM</div><div class="slot" style="top:${87+83*move}px;transform:scale(${1+.053*Math.sin(clamp(move)*Math.PI)})">Dinner with Mia <b>${move>.55?'7:00':'6:00'} PM</b></div></div>`,"glass box",240,0,1,"",9);
-   const travel=step(t,9.27,.55);
-   if(travel>0&&travel<1)place("handoff",610+657*travel,476+156*travel-180*Math.sin(travel*Math.PI),164,pill("7 PM","Clock",true),Math.sin(Math.PI*travel),1.24,0,"z-index:8");
-   pop("leave",10.62,13.13,414,650,565,symbol('Bell')+'<div class="grow"><small>Leave for dinner</small><h3>6:30 PM</h3></div>'+check(),"glass msg line",0,-62);
-   pop("dinnerDone",11.19,13.2,800,811,338,logo(42)+"2 changes applied","glass island",0,50)
+   source("dinner",7.35,13.18,8.67);
+   const move=spring((t-9.88)/1.29),reveal=step(t,9.88,.36);
+   pop("calendar",8.99,13.29,1213,434,613,`${header('Calendar',t>=10.46)}<div style="position:relative;height:225px;margin-top:18px">${[5,6,7,8].map(h=>`<div class="line" style="height:62px"><div class="minor" style="width:78px;font-size:21px">${h} PM</div><div style="flex:1;background:#1d23442b;height:1px"></div></div>`).join("")}<div class="slot ghost" style="opacity:${reveal};height:56px;top:65px;font-size:22px">6:00 PM</div><div class="slot" style="top:${65+62*move}px;height:56px;border-radius:15px;font-size:22px;transform:scale(${1+.05*Math.sin(clamp(move)*Math.PI)})">Dinner with Mia <b>${move>.55?'7:00':'6:00'} PM</b></div></div>`,"glass box",200,0);
+   transfer("7 PM","Clock",9.41,544,591,1352,529);
+   pop("leave",10.73,13.18,1213,695,596,symbol('Bell')+'<div class="grow"><small>Leave for dinner</small><h3>6:30 PM</h3></div>'+check(),"glass msg line",0,-53);
  }
  function trip(t){
-   heading(3,"联动更新行程","航班延误，出发和接机安排跟着调整",true);
-   let u=step(t,14.98,1.04);
-   pop("ticket",13.95,18.94,423,570,633,`${name("Mail","Mail　·　Flight delayed")}<div class="spread" style="margin:28px 0"><h2>HND</h2><div style="position:relative;width:285px;border-top:2px dashed #6264796b"><div style="position:absolute;top:-23px;left:${u*241}px;transform:rotate(90deg);color:var(--ink)">${icon("Travel",44)}</div></div><h2>CTS</h2></div><div class="line"><s class="minor" style="font-size:35px">12:10</s>${icon("Arrow",38)}<b style="font-size:55px;color:var(--ink)">14:30</b></div>`,"glass box",-120,36,1,"",-7);
+   heading(3,"联动更新行程","航班延误，出发和接机安排跟着调整");
+   source("mail",14.04,18.93,15.15);
+   transfer("14:30","Travel",15.76,679,651,1175,492);
+   pop("tripTag",15.52,18.92,1205,286,318,logo(40)+"Ivy　/　Travel","glass island",0,50);
    const rows=[["Travel","Leave for Haneda","11:00 AM"],["Calendar","Flight to Sapporo","2:30 PM"],["Bell","Airport pickup","4:00 PM"]];
    rows.forEach(([ic,title,when],i)=>{
-     let a=15.17+i*.58;
-     pop("trip"+i,a,18.94,1140,276+181*i,624,symbol(ic)+`<div class="grow"><small>${title}</small><h3>${when}</h3></div><span style="opacity:${step(t,a+.32,.23)}">${check()}</span>`,"glass box line",176,18)
+     let a=15.87+i*.52;
+     pop("trip"+i,a,18.94,1210,413+143*i,585,symbol(ic)+`<div class="grow"><small>${title}</small><h3>${when}</h3></div><span style="opacity:${step(t,a+.32,.23)}">${check()}</span>`,"glass msg line",124,18)
    })
  }
  function deadline(t){
    heading(4,"提取截止时间","群里的通知，自动变成提醒");
-   let s=step(t,20.96,.65);
-   pop("qq",19.51,24.25,800-365*s,500,656,name("QQ","QQ　·　Photo club")+`<div class="quote">Submit your photos by <br>${emphasis('Friday, 5 PM',20.22)}.</div>`,"glass box",-120,0,1.15-.18*s);
-   const k=clamp((t-21.36)/1.25);
-   pop("dial",21.1,24.25,1135,498,680,`<div class="line" style="gap:36px"><div style="position:relative;width:238px;height:238px"><svg width="238" height="238" viewBox="0 0 240 240"><circle cx="120" cy="120" r="103" fill="#ffffff9d" stroke="#46435f20" stroke-width="12"/><circle cx="120" cy="120" r="103" fill="none" stroke="var(--ink)" stroke-width="12" stroke-linecap="round" stroke-dasharray="${323*smooth(k)} 648" transform="rotate(-90 120 120)"/><path d="M120 120V49" stroke="#242431" stroke-width="7" stroke-linecap="round" transform="rotate(${-180*smooth(k)} 120 120)"/><path d="M120 120V74" stroke="#242431" stroke-width="9" stroke-linecap="round" transform="rotate(${150-15*smooth(k)} 120 120)"/></svg></div><div>${name("Bell","Remind me")}<div class="metric" style="font-size:55px">${k<.56?"5:00":"4:30"} PM</div><small>30 minutes early</small></div></div>`,"glass box",155,0);
-   pop("scheduled",22.6,24.24,800,764,369,check()+"Reminder scheduled","glass island",0,48)
+   source("qq",19.74,24.25,20.94);
+   const k=clamp((t-21.65)/1.18);
+   transfer("5 PM","Clock",21.39,562,608,1310,490);
+   pop("dial",21.38,24.25,1214,490,610,`${header("Reminders")}<div class="line" style="gap:26px;margin-top:23px"><svg width="201" height="201" viewBox="0 0 240 240"><circle cx="120" cy="120" r="103" fill="#ffffff9d" stroke="#46435f20" stroke-width="12"/><circle cx="120" cy="120" r="103" fill="none" stroke="var(--ink)" stroke-width="12" stroke-linecap="round" stroke-dasharray="${323*smooth(k)} 648" transform="rotate(-90 120 120)"/><path d="M120 120V49" stroke="#242431" stroke-width="7" stroke-linecap="round" transform="rotate(${-180*smooth(k)} 120 120)"/><path d="M120 120V74" stroke="#242431" stroke-width="9" stroke-linecap="round" transform="rotate(${150-15*smooth(k)} 120 120)"/></svg><div>${name("Bell","Submit photos")}<div class="metric" style="font-size:52px">${k<.56?"5:00":"4:30"} PM</div><small>30 minutes early</small></div></div>`,"glass box",155,0);
+   pop("scheduled",22.77,24.24,1210,726,369,check()+"Reminder scheduled","glass island",0,48)
  }
  function shop(t){
-   heading(5,"生成购物清单","从家庭留言中提取商品，购买前由你确认",true);
+   heading(5,"生成购物清单","从家庭留言中提取商品，购买前由你确认");
+   source("family",25.03,30.54,26.21);
    const goods=["Milk","Oats","Coffee"],prices=["$4.20","$3.50","$12.00"];
-   pop("pantry",24.95,30.59,423,551,661,name("Home","Home　·　Shared list")+`<div class="quote" style="font-size:35px">Could you pick these up?</div><div class="line" style="margin-top:25px">${goods.map((g,i)=>`<span class="chip" style="opacity:${1-.57*step(t,26.04+i*.48,.3)}">${g}</span>`).join("")}</div>`,"glass box",0,126);
-   const sum=prices.reduce((v,p,i)=>v+Number(p.slice(1))*step(t,26.18+i*.48,.39),0);
-   pop("basket",25.59,30.61,1138,456,636,`<div class="spread"><h2>Weekly shop</h2>${icon("Basket",40)}</div><div style="margin:30px 0">${goods.map((g,i)=>`<div class="spread" style="height:93px;border-top:1px solid #20234020"><div class="line" style="transform:translateX(${-70*(1-spring((t-26.16-i*.48)/.75))}px);opacity:${step(t,26.13+i*.48,.26)}">${symbol("Bag",29)}<strong>${g}</strong></div><span style="opacity:${step(t,26.35+i*.48,.22)}">${prices[i]}</span></div>`).join("")}</div><div class="spread"><h2>$${sum.toFixed(2)}</h2>${pill(t>=29.1?"Saved for review":"Review basket",t>=29.1?"Check":"Next",true)}</div>`,"glass box",210,0);
-   goods.forEach((g,i)=>{
-     const u=clamp((t-25.91-i*.48)/.58);
-     if(u>0&&u<1)place('flying'+i,mix(210+i*122,971,smooth(u)),mix(620,353+93*i,step(u,.43,.57))-32*Math.sin(u*Math.PI),148,pill(g,'Bag',true),Math.sin(u*Math.PI),1.08,0,'z-index:6');
-   });
-   cursor(1286,662,28.45);
-   pop("guard",29.12,30.57,1138,804,431,icon("Clock",25)+"No payment made","glass island")
+   const sum=prices.reduce((v,p,i)=>v+Number(p.slice(1))*step(t,26.98+i*.46,.38),0);
+   pop("basket",26.59,30.61,1210,510,614,`${header("Weekly shop")}<div style="margin:20px 0">${goods.map((g,i)=>`<div class="spread" style="height:82px;border-top:1px solid #20234020"><div class="line" style="transform:translateX(${-68*(1-spring((t-27.07-i*.46)/.75))}px);opacity:${step(t,27.05+i*.46,.26)}">${symbol("Bag",29)}<strong>${g}</strong></div><span style="opacity:${step(t,27.19+i*.46,.22)}">${prices[i]}</span></div>`).join("")}</div><div class="spread"><h2>$${sum.toFixed(2)}</h2>${pill(t>=29.43?"Saved for review":"Review basket",t>=29.43?"Check":"Next",true)}</div>`,"glass box",180,0);
+   goods.forEach((g,i)=>transfer(g,"Bag",26.84+i*.46,542+i*54,613,1080,437+82*i));
+   cursor(1378,673,28.78);
+   pop("guard",29.48,30.57,1210,807,370,icon("Clock",25)+"No payment made","glass island")
  }
  function reply(t){
    heading(6,"代拟消息回复","结合日程起草，发送前由你确认");
-   const txt="7 works for me. See you there!";
-   pop("chat2",31.38,37.18,752,342,859,name("WeChat","WeChat　·　Mia")+'<div class="quote" style="margin-top:16px">Does 7 still work for you?</div>',"glass box",-160,0);
-   pop("ref",32.02,37.12,1121,451,421,icon("Calendar",26)+"Dinner with Mia　·　7 PM","glass island",160,0,1,"z-index:4");
-   const count=clamp((t-32.93)/1.65),sent=t>=35.99;
-   pop("draft",32.56,37.3,842,637,944,`<div class="line">${logo(42)}<b>Suggested reply</b></div><div class="quote" style="height:57px">${txt.slice(0,Math.round(count*txt.length))}<span style="opacity:${count<1?1:0};color:var(--ink)">│</span></div><div class="spread" style="margin-top:25px"><small>${sent?'Nothing sent':'Waiting for approval'}</small>${pill(sent?'Draft saved':'Save draft',sent?'Check':'Book',true)}</div>`,"glass box",110,80);
-   cursor(1188,729,35.34);
+   source("reply",31.45,37.18,32.64);
+   const txt="七点可以，老地方见！";
+   pop("ref",33.06,37.12,1212,336,473,icon("Calendar",26)+"Dinner with Mia　·　7 PM","glass island",140,0);
+   const count=clamp((t-33.61)/1.53),sent=t>=36.11;
+   pop("draft",33.38,37.3,1212,568,601,`${header("Suggested reply")}<div class="quote" style="height:91px;font-size:34px;line-height:1.26">${txt.slice(0,Math.round(count*txt.length))}<span style="opacity:${count<1?1:0};color:var(--ink)">│</span></div><div class="spread" style="margin-top:24px"><small>${sent?'Nothing sent':'Waiting for approval'}</small>${pill(sent?'Draft saved':'Save draft',sent?'Check':'Book',true)}</div>`,"glass box",110,80);
+   cursor(1372,669,35.46)
  }
  function bento(t){
    const close=step(t,42.61,.94);
@@ -150,7 +157,7 @@ window.createIvyFilm=({film,icon,logo,symbol,pill,channels,clamp,smooth,spring})
    tile(1,800,194,562,228,"自动调整日程",`<div class="line" style="font-size:46px;letter-spacing:-.05em"><s style="opacity:.47">6:00</s>${icon("Arrow",48)}<b style="color:#5641b8">7:00 PM</b></div>`);
    tile(2,1314,281,420,402,"联动更新行程",`<div style="width:88%"><div class="spread" style="font-size:42px"><b>HND</b><div style="transform:translateX(${9*Math.sin(t*3)}px) rotate(90deg)">${icon('Travel',49)}</div><b>CTS</b></div><div class="rule"></div><div class="line" style="justify-content:center">${check()}Trip updated</div></div>`);
    tile(3,286,653,420,334,"提取截止时间",`<div style="transform:rotate(${Math.sin(t*6)*6}deg);color:#754085">${icon("Bell",66)}</div><b style="font-size:43px;margin-top:-12px">4:30 PM</b>`);
-   tile(4,800,708,562,224,"代拟消息回复",`<div class="answer">7 works for me. See you there!</div>`);
+   tile(4,800,708,562,224,"代拟消息回复",`<div class="answer">七点可以，老地方见！</div>`);
    tile(5,1314,663,420,314,"生成购物清单",graphic("Basket","3 items")+'<div class="minor" style="margin-top:-10px">Ready for review</div>');
    const arrived=spring((t-37.26)/1.05);
    place("central",800,450,533,`<div class="line" style="gap:25px;justify-content:center">${logo(117)}<b style="font-size:104px;letter-spacing:-.08em">Ivy</b></div>`,step(t,37.26,.28),.22+.78*arrived+close*.22,0,"z-index:6");

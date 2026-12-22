@@ -43,19 +43,14 @@ function size(){film.style.transform="translate("+Math.max(0,(innerWidth-innerHe
 size();window.addEventListener("resize",size);
 let start=0,at=0,playing=false,raf;
 function frame(){if(!playing)return;at=Math.min(45,(performance.now()-start)/1000);paint(at);$("#seek").value=at;if(at>=45){playing=false;$("#toggle").textContent="Replay"}else raf=requestAnimationFrame(frame)}
-function play(){if(at>=45)at=0;window.ivySound.play(at);playing=true;start=performance.now()-at*1000;$("#toggle").textContent="Pause";frame()}
-function pause(){window.ivySound.stop();playing=false;cancelAnimationFrame(raf);$("#toggle").textContent="Play"}
+function play(){if(at>=45)at=0;playing=true;start=performance.now()-at*1000;$("#toggle").textContent="Pause";frame()}
+function pause(){playing=false;cancelAnimationFrame(raf);$("#toggle").textContent="Play"}
 $("#seek").oninput=e=>{pause();at=+e.target.value;paint(at)};
 $("#toggle").onclick=()=>playing?pause():play();
 function movie(record=false){desk.hidden=true;film.hidden=false;controls.hidden=record;at=0;if(!record)play()}
 function back(){pause();film.hidden=true;desk.hidden=false;controls.hidden=true;$("#wall").style.transform="scale(1.08)"}
 $("#exit").onclick=back;
-$("#sound").onclick=e=>{
- const on=window.ivySound.toggle();
- window.ivySound.stop();
- e.currentTarget.textContent=on?"SFX on":"SFX off";
- if(playing&&on)window.ivySound.play(at);
-};
+
 document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!film.hidden)back()});
 
 window.paint=paint;

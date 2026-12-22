@@ -16,7 +16,11 @@ html = (
         "<style>" + (web / "style.css").read_text() + "</style>",
     )
 )
-for name in ["film", "sound", "main", "desk"]:
+html = html.replace(
+    '<link rel="stylesheet" href="sources.css">',
+    "<style>" + (web / "sources.css").read_text() + "</style>",
+)
+for name in ["sources", "film", "main", "desk"]:
     html = html.replace(
         f'<script src="{name}.js"></script>',
         "<script>" + (web / f"{name}.js").read_text() + "</script>",
@@ -60,7 +64,18 @@ with sync_playwright() as p:
     click("reset")
     click("film")
     page.click("#toggle")
-    page.evaluate("paint(11.1)")
+    for second, selector in [
+        (11.1, ".wx-ui"),
+        (17.7, ".mail-ui"),
+        (23, ".qq-ui"),
+        (28.9, ".wx-ui"),
+        (35.3, ".wx-ui"),
+    ]:
+        page.evaluate("t=>paint(t)", second)
+        assert page.locator(selector).count() == 1
+        assert page.locator(".source-window .glass").count() == 0
+        assert page.locator("#sound,audio").count() == 0
+    assert page.evaluate("typeof window.ivySound") == "undefined"
     page.click("#exit")
     assert page.locator("main").is_visible()
     assert not errors, errors

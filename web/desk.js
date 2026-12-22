@@ -2,11 +2,11 @@
 const {logo,icon,symbol,pill,channels,movie}=window.ivyUI;
 const desk=document.querySelector("#desk"), $=s=>desk.querySelector(s);
 const items=[
- ["WeChat","Dinner with Mia","Can we move dinner to 7 PM?","6:00 PM → 7:00 PM","Leave at 6:30 PM","Calendar"],
- ["Mail","Flight to Sapporo","Your flight has been delayed until 14:30.","12:10 PM → 2:30 PM","Leave at 11:00 AM","Travel"],
- ["QQ","Photo club","Send your photos by Friday, 5 PM.","Friday · 5:00 PM","Remind me at 4:30 PM","Bell"],
- ["Home","Weekly shop","Could you pick up some milk, oats and coffee?","Basket · $19.70","Oat milk, rolled oats, coffee beans","Basket"],
- ["WeChat","Reply to Mia","Does 7 still work for you?","Reply draft","7 works for me. See you there!","Send"]];
+ ["WeChat","Dinner with Mia","晚饭改到晚上七点吧。","6:00 PM → 7:00 PM","Leave at 6:30 PM","Calendar"],
+ ["Mail","Flight to Sapporo","您的航班起飞时间调整至 14:30。","12:10 PM → 2:30 PM","Leave at 11:00 AM","Travel"],
+ ["QQ","Photo club","请在周五 17:00 前交照片。","Friday · 5:00 PM","Remind me at 4:30 PM","Bell"],
+ ["Home","Weekly shop","记得买牛奶、燕麦和咖啡。","Basket · $19.70","Milk, rolled oats, coffee beans","Basket"],
+ ["WeChat","Reply to Mia","七点你方便吗？","Reply draft","七点可以，老地方见！","Send"]];
 const views={Today:"Grid",Calendar:"Calendar",Reminders:"Bell",Review:"Book",Sources:"Settings"};
 const escape=s=>String(s).replace(/[&<>"']/g,c=>"&#"+c.charCodeAt(0)+";");
 const button=(id,label,ic="",dark=false)=>`<button class="pill ${dark?"dark":""}" data-action="${id}">${ic?icon(ic,18):""}${label}</button>`;
