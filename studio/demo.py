@@ -43,7 +43,22 @@ with sync_playwright() as p:
 
     shot("preview")
     click("detail0")
-    click("undo0")
+    assert "20:00" in page.inner_text("dialog")
+    click("ride45")
+    assert "20:15" in page.inner_text("dialog")
+    click("draftReply")
+    assert "20:15" in page.input_value("#draft")
+    click("close")
+    click("Sources")
+    click("src6")
+    click("Today")
+    assert "Reply to Mia" not in page.inner_text("main")
+    assert "20:15" not in page.inner_text("main")
+    click("Calendar")
+    assert "Indoor climbing" not in page.inner_text("main")
+    click("reset")
+    click("detail1")
+    click("undo1")
     assert "Undone" in page.inner_text("main")
     click("reset")
     click("Review")
@@ -65,16 +80,27 @@ with sync_playwright() as p:
     click("film")
     page.click("#toggle")
     for second, selector in [
-        (11.1, ".wx-ui"),
-        (17.7, ".mail-ui"),
-        (23, ".qq-ui"),
-        (28.9, ".wx-ui"),
-        (35.3, ".wx-ui"),
+        (6.68, ".mail-ui"),
+        (11.95, ".qq-ui"),
+        (15.73, ".wx-ui"),
+        (21.8, ".peak"),
+        (25.3, ".ivy-head"),
+        (34.6, ".wx-ui"),
+        (44.7, ".menu"),
     ]:
         page.evaluate("t=>paint(t)", second)
         assert page.locator(selector).count() == 1
         assert page.locator(".source-window .glass").count() == 0
         assert page.locator("#sound,audio").count() == 0
+    for t, phrase in [
+        (21.8, "18:30 – 19:30"),
+        (25.3, "重叠 30 分钟"),
+        (28.7, "建议 20:00"),
+        (34.7, "八点见可以吗"),
+        (44, "Ivy keeps up."),
+    ]:
+        page.evaluate("t=>paint(t)", t)
+        assert phrase in page.inner_text("#film"), (t, phrase)
     assert page.evaluate("typeof window.ivySound") == "undefined"
     page.click("#exit")
     assert page.locator("main").is_visible()

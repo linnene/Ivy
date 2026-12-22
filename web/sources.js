@@ -28,14 +28,14 @@ window.ivyDesktop=({icon})=>{
  function chat(scene,u,v){
    const q=scene==='qq',fam=scene==='family',reply=scene==='reply';
    const title=q?'摄影社 (36)':fam?'我们一家人 (4)':'Mia';
-   const latest=q?'周五 17:00 前交照片':fam?'牛奶、燕麦和咖啡':reply?'七点你方便吗？':'晚饭改到七点吧';
+   const latest=q?'周五 17:00 前交照片':fam?'牛奶、燕麦和咖啡':reply?'今晚七点一起吃饭吗？':'晚饭改到七点吧';
    const contacts=q?[[5,'摄影社','林夏：'+latest],[1,'林夏','相册发给你啦'],[2,'校园生活','明天图书馆见'],[3,'设计小组','[图片]'],[4,'小杨','好呀！'],[0,'我的手机','[文件]']]:
     [[fam?2:1,fam?'我们一家人':'Mia',latest],[fam?1:2,fam?'Mia':'我们一家人','[图片]'],[3,'小林','明天见'],[4,'旅行计划','机票订好了'],[5,'阿远','好，收到'],[0,'文件传输助手','[文件]']];
    let body=q?line("今天拍的照片都可以投吗？",0)+line("可以呀，记得附上作品名。",1,"林夏")+
      line("请在"+mark("周五 17:00",v)+"前交照片。",1,"林夏",u):
      fam?line("我一会儿去超市。",0)+line("好呀，家里的咖啡快没了。",3,"姐姐")+
      line("记得买"+mark("牛奶、燕麦和咖啡",v)+"。",1,"妈妈",u):
-     reply?line("今晚还是上次那家店。",1)+line("好，我知道在哪儿。",0)+line(mark("七点",v)+"你方便吗？",1,"",u):
+     reply?line("上次那家小馆又开了！",1)+line("好想再去一次。",0)+line("今晚"+mark("七点",v)+"一起吃饭吗？",1,"",u):
      line("今晚一起吃饭吧。",1)+line("好呀，还是六点吗？",0)+line("晚饭改到"+mark("晚上七点",v)+"吧。",1,"",u);
    return `<div class="source-window ${q?'qq-ui':'wx-ui'}">
      <div class="native-rail">${traffic}${avatar(0,38)}
@@ -69,5 +69,29 @@ window.ivyDesktop=({icon})=>{
     </div>
    </div>`;
  }
- return {chat,mail};
+
+ function peak(scan,marks){
+   const field=(i,s)=>`<span style="background:rgba(199,240,99,${marks[i]*.63});box-shadow:0 0 0 5px rgba(199,240,99,${marks[i]*.63});border-radius:3px">${s}</span>`;
+   return `<div class="source-window peak">
+    <div class="peakbar">${traffic}<b style="font-size:23px;letter-spacing:-1px">▲ PEAK</b><span>课程</span><strong>我的预约</strong><span style="margin-left:auto">${glyph('people',21)}</span></div>
+    <div class="pass"><div class="peakposter"><svg viewBox="0 0 290 335" width="100%" height="100%">
+      <rect width="290" height="335" fill="#d5edbb"/><circle cx="206" cy="88" r="50" fill="#fd7954"/>
+      <path fill="#fbfae8" d="M0 169L69 74l30 29 38-56 73 115 40-27 40 42v160H0Z"/>
+      <path fill="#719876" d="M0 176L69 74l-9 54 39-25 38-56-8 60 47 35 34 20 40-27-36 86L0 284Z"/>
+      <path fill="#24504a" d="M0 148l62 26 64-39 55 60 109-35v175H0Z"/>
+      <path fill="#142e32" d="M0 239l106-37 121 41 63-36v128H0Z"/>
+      <g fill="none" stroke="#c7f063" stroke-width="2">${[0,1,2,3,4,5,6].map(i=>`<path transform="translate(0 ${i*8})" d="M-40 251Q105 160 152 225T332 173"/>`).join("")}</g>
+      <text x="19" y="310" font-weight="700" font-size="22" fill="#f8fff7">BOULDERING</text>
+    </svg></div><div class="passinfo">
+     <div class="spread"><span>今日预约</span><b style="color:#226042">已确认</b></div>
+     <h2>${field(0,"室内攀岩")}</h2>
+     <div>课程时间</div><h3>${field(1,"18:30 – 19:30")}</h3>
+     <div>上课地点</div><strong>${field(2,"江畔馆")}</strong>
+    </div></div>
+    <div style="margin:0 38px;display:flex;align-items:center;gap:12px;color:#656660">${icon("Calendar",20)}预约详情　 /　 仅本次课程</div>
+    <div class="scan" style="top:${75+scan*350}px;opacity:${Math.sin(scan*Math.PI)}"></div>
+   </div>`;
+ }
+ return {chat,mail,peak};
+
 };

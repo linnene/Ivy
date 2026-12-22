@@ -11,7 +11,7 @@ from playwright.sync_api import sync_playwright
 
 ROOT = Path(__file__).resolve().parents[1]
 OUT = Path("dist")
-TMP = Path("runs/desktop")
+TMP = Path("runs/last-cut")
 TMP.mkdir(parents=True, exist_ok=True)
 OUT.mkdir(exist_ok=True)
 FPS = 30
@@ -43,18 +43,20 @@ def render(segment):
         if segment < 0:
             for i, t in enumerate(
                 [
-                    8.48,
-                    9.28,
-                    11.8,
-                    15.1,
-                    17.7,
-                    20.8,
-                    23.15,
-                    26,
-                    28.35,
-                    32.6,
-                    35.3,
-                    36.55,
+                    6.72,
+                    11.82,
+                    15.98,
+                    18.33,
+                    19.8,
+                    21.77,
+                    25.38,
+                    26.7,
+                    28.57,
+                    34.8,
+                    38.8,
+                    41.16,
+                    41.9,
+                    43.76,
                 ]
             ):
                 (TMP / f"proof{i:02}.jpg").write_bytes(frame(t))

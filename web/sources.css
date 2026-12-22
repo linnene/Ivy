@@ -68,3 +68,18 @@
 #film .ivy-head{display:flex;gap:12px;align-items:center;font-weight:600;font-size:24px}
 #film .ivy-head>span:not(.badge){color:#494957;font-weight:450}
 #film .ivy-head .badge{margin-left:auto}
+#film .source-window.peak{display:block;background:#fafaf7;color:#1a2924}
+.peakbar{display:flex;align-items:center;gap:32px;height:63px;border-bottom:1px solid #dddeda;padding:0 28px}
+.peakbar strong{box-shadow:inset 0 -3px #305544;line-height:63px}
+.pass{margin:20px 36px;display:flex;gap:39px}
+.peakposter{width:290px;height:335px;border-radius:10px;overflow:hidden}
+.passinfo{flex:1;padding:5px 8px;font-size:19px}
+.passinfo>div{color:#62665c}
+#film .passinfo h2{font-size:36px;margin:22px 0 19px;padding-bottom:22px;border-bottom:1px solid #dedfd8}
+#film .passinfo h3{margin:9px 0 20px}
+.passinfo>strong{display:block;margin-top:9px;font-size:24px}
+.scan{position:absolute;left:45%;right:4%;height:3px;background:#387547;box-shadow:0 -11px 17px 4px #6ec0756b}
+#film .mapping{display:flex;align-items:center;gap:12px;padding:21px 0;font-size:23px;border-top:1px solid #272a3920}
+.mapping b{margin-left:auto;font-size:25px}
+#film .menu{display:flex;align-items:center;gap:25px;background:#ffffff66;box-shadow:0 1px #3332;height:49px;padding:0 31px;font-size:20px}
+#film .eventbar{position:absolute;display:flex;justify-content:center;align-items:center;gap:15px;border-radius:17px;height:82px;font-size:25px;font-weight:600;white-space:nowrap}

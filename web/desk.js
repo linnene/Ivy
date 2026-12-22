@@ -1,21 +1,25 @@
 (()=>{
 const {logo,icon,symbol,pill,channels,movie}=window.ivyUI;
 const desk=document.querySelector("#desk"), $=s=>desk.querySelector(s);
+const sources=[...channels,"Peak"];
 const items=[
- ["WeChat","Dinner with Mia","晚饭改到晚上七点吧。","6:00 PM → 7:00 PM","Leave at 6:30 PM","Calendar"],
+ ["WeChat","Dinner with Mia","今晚七点一起吃饭吗？","19:00 · Schedule conflict","Climbing until 19:30","Calendar"],
  ["Mail","Flight to Sapporo","您的航班起飞时间调整至 14:30。","12:10 PM → 2:30 PM","Leave at 11:00 AM","Travel"],
  ["QQ","Photo club","请在周五 17:00 前交照片。","Friday · 5:00 PM","Remind me at 4:30 PM","Bell"],
  ["Home","Weekly shop","记得买牛奶、燕麦和咖啡。","Basket · $19.70","Milk, rolled oats, coffee beans","Basket"],
- ["WeChat","Reply to Mia","七点你方便吗？","Reply draft","七点可以，老地方见！","Send"]];
+ ["WeChat","Reply to Mia","今晚七点一起吃饭吗？","Reply draft","七点我还在攀岩，八点见可以吗？","Send"]];
 const views={Today:"Grid",Calendar:"Calendar",Reminders:"Bell",Review:"Book",Sources:"Settings"};
 const escape=s=>String(s).replace(/[&<>"']/g,c=>"&#"+c.charCodeAt(0)+";");
 const button=(id,label,ic="",dark=false)=>`<button class="pill ${dark?"dark":""}" data-action="${id}">${ic?icon(ic,18):""}${label}</button>`;
 const row=(ic,title,text,right)=>`<div class="entry">${symbol(ic,24)}<div class="grow"><strong>${escape(title)}</strong><small>${escape(text)}</small></div>${right}</div>`;
-let page="Today",disabled,status,count,auto,draft;
-function reset(){disabled=new Set();status={};count=5;auto=true;draft=items[4][4];page="Today"}
+let page="Today",disabled,status,count,auto,draft,travel;
+const access=()=>!disabled.has("Peak")&&!disabled.has("Calendar");
+const suggestion=()=>{const minutes=19*60+30+travel;return Math.floor(minutes/60)+":"+String(minutes%60).padStart(2,"0")};
+const suggestedReply=()=>travel===30?items[4][4]:"七点我还在攀岩，"+suggestion()+" 见可以吗？";
+function reset(){disabled=new Set();status={};count=5;auto=true;travel=30;draft=items[4][4];page="Today"}
 reset();
-const visible=i=>i<count&&!disabled.has(items[i][0]);
-const ready=i=>i<2&&!disabled.has("Calendar")&&(i!==1||!disabled.has("Travel"))&&auto;
+const visible=i=>i<count&&!disabled.has(items[i][0])&&(i!==4||access());
+const ready=i=>i===0?access():i===1&&!disabled.has("Calendar")&&!disabled.has("Travel")&&auto;
 const active=i=>visible(i)&&status[i]!=="Dismissed"&&status[i]!=="Undone";
 function draw(){
  let cards="",title="",subtitle="";
@@ -26,17 +30,21 @@ function draw(){
  if(page==="Today"){
    title="Friday, May 14";subtitle="You have "+pending.length+" items to review.";
    cards=`<div class="grid"><div><div class="spread"><h2>What changed</h2>${button("replay",count===5?"Start over":"Next event",count===5?"Undo":"Next")}</div>`+
-   list.map(i=>event(i,status[i]||(i<2&&!ready(i)?"Waiting for calendar access":items[i][3]))).join("")+
-   `</div><div class="tile"><h2>For your review</h2>${queue}<hr><div class="spread"><b>Sources</b>${button("Sources",(6-disabled.size)+" enabled","Settings")}</div></div></div>`
+   list.map(i=>event(i,status[i]||(i<2&&!ready(i)?"Check source settings":i===0?"19:00 busy · Try "+suggestion():items[i][3]))).join("")+
+   `</div><div class="tile"><h2>For your review</h2>${queue}<hr><div class="spread"><b>Sources</b>${button("Sources",(sources.length-disabled.size)+" enabled","Settings")}</div></div></div>`
  }else if(page==="Sources"){
    title="Connected sources";subtitle="Sample inputs only. Switching a source off hides its records from this demo.";
-   cards=channels.map((key,i)=>row(key,key,["Personal messages","Group messages","Trip updates","Local schedule","Local itinerary","Shared shopping list"][i],button("src"+i,disabled.has(key)?"Enable":"Enabled",disabled.has(key)?"Add":"Check",!disabled.has(key)))).join("")+row("Clock","Auto-reschedule","Applies to trusted changes in this demo.",button("auto",auto?"On":"Off","",auto));
+   cards=sources.map((key,i)=>row(key==="Peak"?"Book":key,key,["Personal messages","Group messages","Trip updates","Local schedule","Local itinerary","Shared shopping list","Climbing booking · concept preview"][i],button("src"+i,disabled.has(key)?"Enable":"Enabled",disabled.has(key)?"Add":"Check",!disabled.has(key)))).join("")+row("Clock","Auto-reschedule","Applies to trusted changes in this demo.",button("auto",auto?"On":"Off","",auto));
  }else if(page==="Review"){
    title="Review";subtitle="Review drafts on this device. No messages or orders will be sent.";
    cards="<h2>Needs approval</h2>"+queue+"<h2>Decisions</h2>"+(list.filter(i=>status[i]).map(i=>event(i,status[i])).join("")||"<p>Nothing reviewed yet.</p>")
  }else{
    title=page;subtitle="Friday, May 14";
-   cards=list.filter(i=>i<=2&&active(i)&&(i===2||ready(i))).sort((a,b)=>[3,1,2][a]-[3,1,2][b]).map(i=>event(i,page==="Calendar"?items[i][3]:items[i][4])).join("")||"<h2>No scheduled items</h2>";
+   cards=list.filter(i=>i>0&&i<=2&&active(i)&&(i===2||ready(i))).sort((a,b)=>[3,1,2][a]-[3,1,2][b]).map(i=>event(i,page==="Calendar"?items[i][3]:items[i][4])).join("")||"<h2>No scheduled items</h2>";
+   if(page==="Calendar"&&access()){
+     if(cards.startsWith("<h2>"))cards="";
+     cards+=row("Book","Indoor climbing","Peak · 18:30 – 19:30",visible(0)?button("detail0","Check plans","Next"):"");
+   }
    if(page==="Calendar"&&disabled.has("Calendar"))cards="<h2>Calendar is disabled.</h2>"+button("Sources","Manage sources","Settings");
  }
  desk.innerHTML=`<div class="app glass"><aside><div class="line brand">${logo(40)} Ivy</div>${Object.entries(views).map(([v,ic])=>`<button class="nav line ${page===v?"active":""}" data-action="${v}">${icon(ic,20)}${v}</button>`).join("")}<div class="grow"></div><div class="footer">${button("reset","Reset demo","Undo")}<small style="padding:10px">Local preview</small></div></aside><main><div class="spread"><span class="line">${icon("leaf",21)} Personal agent</span>${button("film","Watch 45s","Play",true)}</div><h1>${title}</h1><p>${subtitle}</p>${cards}</main></div><dialog class="glass"></dialog>`;
@@ -44,8 +52,15 @@ function draw(){
 function detail(i){
  const [src,title,body,value,next]=items[i],dialog=$("dialog");
  let body2=`<div class="spread"><h2>${title}</h2>${button("close","Close","Close")}</div><p>${src} · “${body}”</p>`;
- if(i===4)body2+='<label>Draft reply<textarea id="draft">'+escape(draft)+'</textarea></label>';
- else body2+=`<p>${value}<br>${i===3?"Oat milk · $4.20<br>Rolled oats · $3.50<br>Coffee beans · $12.00":next}</p>`;
+ if(i===0&&access()){
+   body2+=`<div class="tile"><b>Peak · Indoor climbing</b><p>江畔馆　18:30 – 19:30<br>19:00 与攀岩课重叠 30 分钟</p>
+   <small>Travel time</small><div class="line" style="gap:8px;flex-wrap:wrap;margin-top:10px">${[15,30,45].map(v=>button("ride"+v,v+" min","",travel===v)).join("")}</div>
+   <p>Earliest dinner</p><h1>${suggestion()}</h1></div><p>日程未改动，消息未发送。</p>`+(count===5?button("draftReply","Review reply","Send",true):button("close","Back to events","Next"));
+   dialog.innerHTML=body2;dialog.showModal();return;
+ }
+ if(i===0)body2+='<p>Enable Peak and Calendar to check for conflicts.</p>';
+ else if(i===4)body2+='<label>Draft reply<textarea id="draft">'+escape(draft)+'</textarea></label>';
+ else body2+=`<p>${value}<br>${i===3?"Milk · $4.20<br>Rolled oats · $3.50<br>Coffee beans · $12.00":next}</p>`;
  if(status[i])body2+=button("restore"+i,"Reopen","Undo");
  else if(i>=3)body2+='<small>This is a simulation. Nothing will be sent or purchased.</small><hr><div class="spread">'+button("reject"+i,"Dismiss")+button("approve"+i,i===4?"Save draft":"Approve list","Check",true)+'</div>';
  else if(i===2||ready(i))body2+=button("undo"+i,"Undo change","Undo");
@@ -60,7 +75,14 @@ desk.onclick=e=>{
  if(key==="reset")reset();
  if(key==="replay"){if(count===5){reset();count=1}else count++}
  if(key==="auto")auto=!auto;
- if(key.startsWith("src")){let s=channels[i];if(disabled.has(s))disabled.delete(s);else disabled.add(s)}
+ if(key.startsWith("src")){let s=sources[i];if(disabled.has(s))disabled.delete(s);else disabled.add(s)}
+ if(key.startsWith("ride")){
+   const edited=draft!==suggestedReply()||status[4]==="Draft saved";
+   travel=Number(key.slice(4));
+   if(!edited)draft=suggestedReply();
+   $("dialog").close();draw();detail(0);return;
+ }
+ if(key==="draftReply"){$("dialog").close();draw();detail(4);return}
  if(key.startsWith("detail")){detail(i);return}
  if(key.startsWith("approve")){if(i===4){draft=$("#draft").value.trim();if(!draft){$("#draft").focus();return}}status[i]=i===4?"Draft saved":"List approved locally"}
  if(key.startsWith("undo"))status[i]="Undone";

@@ -1,16 +1,16 @@
 # Ivy
 
-**A personal agent for everyday plans.** A friend moves dinner to seven. Ivy checks the calendar, adjusts the event and updates the reminder to leave. If the new time clashes with another plan, the change waits for review.
+**A personal agent for everyday plans.** Mia suggests dinner at seven. A climbing class ends at 7:30. With half an hour to get there, Ivy proposes eight and leaves the reply for you to review.
 
 [Watch the 45-second film](https://github.com/linnene/Ivy/raw/main/assets/Ivy-45s.mp4) · [中文说明](README.zh-CN.md) · [How the agent works](#how-it-works)
 
-![Ivy showing a dinner change, flight update, photo deadline and two items for review](assets/preview.jpg)
+![Ivy showing a scheduling conflict, flight update, photo deadline and two items for review](assets/preview.jpg)
 
 ## Try it in a minute
 
-Download this repository, then open [web/index.html](web/index.html) in a browser. No build, network connection or account sign-in is needed. Select **Watch 45s** for the feature tour, or explore the sample day yourself. The film is silent. Fictional WeChat, QQ and Mail windows show the incoming messages, while Ivy's glass panels show the resulting actions.
+Download this repository, then open [web/index.html](web/index.html) in a browser. No build, network connection or account sign-in is needed. Select **Watch 45s** for the feature tour, or explore the sample day yourself. The film is silent. Peak is a fictional booking app. Automatic screen interpretation is a concept preview. The browser uses a sample booking and a selectable travel buffer. In **Today → Dinner with Mia → Details**, change the travel time to see the proposal and unsaved reply recalculate. Saving a draft sends nothing. Fictional WeChat, QQ and Mail windows show the incoming messages, while Ivy's glass panels show the resulting actions.
 
-- Open **Dinner with Mia** and undo the change.
+- Open **Flight to Sapporo** and undo the change.
 - Disable WeChat in **Sources** to see which records depend on it.
 - Go to **Review**, edit the reply and save the draft. Approving the shopping list records a local decision only.
 
